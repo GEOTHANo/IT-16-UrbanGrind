@@ -1,0 +1,39 @@
+  Determining projects to restore...
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Azure.Identity' 1.6.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-5mfx-4wcx-rv27
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-m5vv-6r4h-3vj9
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wvxc-855f-jvrv
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Microsoft.Data.SqlClient' 5.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-98g6-xh36-x2p7
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Microsoft.IdentityModel.JsonWebTokens' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1904: Package 'System.Drawing.Common' 5.0.0 has a known critical severity vulnerability, https://github.com/advisories/GHSA-rxg9-xrhp-64gj
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'System.IdentityModel.Tokens.Jwt' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+  All projects are up-to-date for restore.
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Azure.Identity' 1.6.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-5mfx-4wcx-rv27
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-m5vv-6r4h-3vj9
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wvxc-855f-jvrv
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Microsoft.Data.SqlClient' 5.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-98g6-xh36-x2p7
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Microsoft.IdentityModel.JsonWebTokens' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1904: Package 'System.Drawing.Common' 5.0.0 has a known critical severity vulnerability, https://github.com/advisories/GHSA-rxg9-xrhp-64gj
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'System.IdentityModel.Tokens.Jwt' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\check_db.cs(38,1): error CS1022: Type or namespace definition, or end-of-file expected [C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj]
+
+Build FAILED.
+
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Azure.Identity' 1.6.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-5mfx-4wcx-rv27
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-m5vv-6r4h-3vj9
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wvxc-855f-jvrv
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Microsoft.Data.SqlClient' 5.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-98g6-xh36-x2p7
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Microsoft.IdentityModel.JsonWebTokens' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1904: Package 'System.Drawing.Common' 5.0.0 has a known critical severity vulnerability, https://github.com/advisories/GHSA-rxg9-xrhp-64gj
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'System.IdentityModel.Tokens.Jwt' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Azure.Identity' 1.6.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-5mfx-4wcx-rv27
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-m5vv-6r4h-3vj9
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Azure.Identity' 1.6.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wvxc-855f-jvrv
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1903: Package 'Microsoft.Data.SqlClient' 5.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-98g6-xh36-x2p7
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'Microsoft.IdentityModel.JsonWebTokens' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1904: Package 'System.Drawing.Common' 5.0.0 has a known critical severity vulnerability, https://github.com/advisories/GHSA-rxg9-xrhp-64gj
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj : warning NU1902: Package 'System.IdentityModel.Tokens.Jwt' 6.21.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-59j7-ghrg-fj52
+C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\check_db.cs(38,1): error CS1022: Type or namespace definition, or end-of-file expected [C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj]
+    14 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.11

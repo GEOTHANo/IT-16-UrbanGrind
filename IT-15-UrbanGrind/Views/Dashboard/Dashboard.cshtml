@@ -1,0 +1,186 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="flex flex-col lg:flex-row gap-6">
+    <div class="flex-1 min-w-0">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
+                <p class="text-gray-500 text-sm mt-1">Welcome back! Here's what's happening today.</p>
+            </div>
+            
+            <div class="bg-white px-4 py-3 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="flex items-center gap-3 border-r border-gray-100 pr-4">
+                    <i class="bi bi-cloud-sun text-yellow-500 text-2xl"></i>
+                    <div>
+                        <p class="text-lg font-bold text-gray-800 leading-none">32°C</p>
+                        <p class="text-xs text-gray-500">Davao City</p>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500 space-y-0.5">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-droplet text-blue-400"></i>
+                        <span>65% Humidity</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-wind text-gray-400"></i>
+                        <span>12 km/h Wind</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Total<br>Employees</span>
+                    <i class="bi bi-people text-gray-300 text-xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-4xl font-bold text-gray-800 mb-2">142</h3>
+                    <p class="text-xs font-medium text-green-500 flex items-center gap-1.5">
+                        <i class="bi bi-graph-up-arrow"></i> 
+                        <span>+4 this month</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Active<br>Shifts</span>
+                    <i class="bi bi-clock text-gray-300 text-xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-4xl font-bold text-gray-800 mb-2">38</h3>
+                    <p class="text-xs font-medium text-gray-500 whitespace-nowrap">Currently clocked in</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Pending<br>Requests</span>
+                    <i class="bi bi-file-text text-gray-300 text-xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-4xl font-bold text-gray-800 mb-2">7</h3>
+                    <p class="text-xs font-medium text-red-500 flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="bi bi-exclamation-circle"></i> 
+                        <span>Needs attention</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Monthly<br>Sales</span>
+                    <i class="bi bi-graph-up text-gray-300 text-xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-4xl font-bold text-gray-800 mb-2 tracking-tight">$124.5k</h3>
+                    <p class="text-xs font-medium text-green-500 flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="bi bi-graph-up-arrow"></i> 
+                        <span>+12% vs last month</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 gap-3">
+                <h3 class="font-bold text-gray-700">Store Performance Comparison</h3>
+                <select class="text-sm border-gray-200 rounded-md px-2 py-1 text-gray-600 focus:ring-0 focus:border-gray-300 w-full sm:w-auto">
+                    <option>Last 30 Days</option>
+                    <option>This Year</option>
+                </select>
+            </div>
+            
+            <div class="h-[200px] sm:h-[250px] flex items-end justify-between gap-2 sm:gap-4 px-2 sm:px-4 md:px-12 text-center pb-2">
+                <div class="flex flex-col items-center gap-2 w-full group">
+                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[140px] sm:h-[180px] flex flex-col justify-end overflow-hidden">
+                         <div class="bg-[#555f51] h-[70%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-medium">Matina</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 w-full group">
+                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[170px] sm:h-[220px] flex flex-col justify-end overflow-hidden">
+                         <div class="bg-[#555f51] h-[60%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-medium">Toril</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 w-full group">
+                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[110px] sm:h-[140px] flex flex-col justify-end overflow-hidden">
+                         <div class="bg-[#555f51] h-[80%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-medium">Bajada</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 w-full group">
+                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[155px] sm:h-[200px] flex flex-col justify-end overflow-hidden">
+                         <div class="bg-[#555f51] h-[75%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-medium">Lanang</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 w-full group">
+                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[125px] sm:h-[160px] flex flex-col justify-end overflow-hidden">
+                         <div class="bg-[#555f51] h-[85%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-medium">Ecoland</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full lg:w-[320px] flex-shrink-0">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-fit sticky top-[80px]">
+            <h3 class="font-bold text-gray-800 mb-6">Live Alerts</h3>
+            
+            <div class="space-y-6 relative">
+                 <div class="absolute left-[15px] top-2 bottom-2 w-[1px] bg-gray-100 -z-10"></div>
+
+                <div class="flex gap-4 group cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center flex-shrink-0 border border-red-100 shadow-sm group-hover:scale-110 transition-transform">
+                        <i class="bi bi-slash-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">Low Stock Warning</p>
+                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Coffee Beans (Arabica) is below threshold at Toril Branch.</p>
+                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">10 mins ago</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 group cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0 border border-blue-100 shadow-sm group-hover:scale-110 transition-transform">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">New Leave Request</p>
+                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Maria Santos requested sick leave for tomorrow.</p>
+                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">45 mins ago</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 group cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center flex-shrink-0 border border-yellow-100 shadow-sm group-hover:scale-110 transition-transform">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">Late Clock-in</p>
+                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">John Doe clocked in 15 mins late at Matina.</p>
+                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">1 hour ago</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 group cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-green-50 text-green-500 flex items-center justify-center flex-shrink-0 border border-green-100 shadow-sm group-hover:scale-110 transition-transform">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">Payroll Generated</p>
+                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Payslips for Oct 1-15 period are ready for review.</p>
+                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">2 hours ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

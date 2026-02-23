@@ -1,0 +1,21 @@
+﻿
+C:\Users\Geoff\source\repos\
+IT-15-UrbanGrind\IT-15-Urban
+Grind\check_db.cs(38,1): 
+error CS1022: Type or 
+namespace definition, or 
+end-of-file expected [C:\Use
+rs\Geoff\source\repos\IT-15-
+UrbanGrind\IT-15-UrbanGrind\
+IT-15-UrbanGrind.csproj]
+C:\Users\Geoff\source\repos\
+IT-15-UrbanGrind\IT-15-Urban
+Grind\check_db.cs(38,1): 
+error CS1022: Type or 
+namespace definition, or 
+end-of-file expected [C:\Use
+rs\Geoff\source\repos\IT-15-
+UrbanGrind\IT-15-UrbanGrind\
+IT-15-UrbanGrind.csproj]
+
+

@@ -1,0 +1,533 @@
+@model List<IT_15_UrbanGrind.Models.SystemUser>
+@{
+    ViewData["Title"] = "User Management";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var roleFilter = ViewBag.RoleFilter as string ?? "All Roles";
+    var statusFilter = ViewBag.StatusFilter as string ?? "Active";
+    var availableEmployees = ViewBag.AvailableEmployees as List<IT_15_UrbanGrind.Models.Employee> ?? new List<IT_15_UrbanGrind.Models.Employee>();
+
+    var totalUsers = ViewBag.TotalUsers ?? 0;
+    var activeUsers = ViewBag.ActiveUsers ?? 0;
+    var managerCount = ViewBag.ManagerCount ?? 0;
+    var employeeCount = ViewBag.EmployeeCount ?? 0;
+}
+
+<div class="flex flex-col gap-6">
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Total Users</h5>
+            <h2 class="text-2xl font-bold text-gray-800">@totalUsers</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Active Users</h5>
+            <h2 class="text-2xl font-bold text-green-600">@activeUsers</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Managers</h5>
+            <h2 class="text-2xl font-bold text-blue-600">@managerCount</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Employees</h5>
+            <h2 class="text-2xl font-bold text-gray-700">@employeeCount</h2>
+        </div>
+    </div>
+
+    <!-- Filters and Action Bar -->
+    <form method="get" asp-action="Index" id="filterForm" class="flex flex-col lg:flex-row justify-between items-center gap-4 bg-gray-50 p-3 sm:p-4 rounded-lg">
+        <div class="flex flex-col sm:flex-row flex-1 gap-4 w-full">
+            <div class="relative flex-1">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Search users by name or email..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+            </div>
+            <div class="flex gap-4 w-full sm:w-auto">
+                <select name="roleFilter" onchange="document.getElementById('filterForm').submit()" class="flex-1 sm:w-auto px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                    <option value="All Roles" selected="@(roleFilter == "All Roles")">All Roles</option>
+                    <option value="Admin" selected="@(roleFilter == "Admin")">Admin</option>
+                    <option value="Manager" selected="@(roleFilter == "Manager")">Manager</option>
+                    <option value="Emp" selected="@(roleFilter == "Emp")">Employee</option>
+                </select>
+                <select name="statusFilter" onchange="document.getElementById('filterForm').submit()" class="flex-1 sm:w-auto px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                    <option value="All Status" selected="@(statusFilter == "All Status")">All Status</option>
+                    <option value="Active" selected="@(statusFilter == "Active")">Active</option>
+                    <option value="Inactive" selected="@(statusFilter == "Inactive")">Inactive</option>
+                </select>
+            </div>
+        </div>
+        <button type="button" onclick="toggleModal('addUserModal')" class="w-full lg:w-auto bg-[#3D4637] text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-[#2c3328] transition-colors text-sm font-medium shadow-sm whitespace-nowrap">
+            <i class="bi bi-plus-lg"></i>
+            <span>Add New User</span>
+        </button>
+    </form>
+
+    <!-- User List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full border-collapse text-left min-w-[900px]">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100">
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider sticky-col">Username</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Employee</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Created</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var user in Model)
+                        {
+                            var statusColorClass = user.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-600 border-gray-200";
+                            var roleIcon = user.Role == "Admin" ? "bi-shield-check" : (user.Role == "Manager" ? "bi-person-badge" : "bi-person");
+                            var roleColorClass = user.Role == "Admin" ? "text-purple-700" : "text-gray-700";
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div>
+                                        <p class="text-sm font-bold text-gray-800">@user.Username</p>
+                                        <p class="text-xs text-gray-500">@(user.Employee?.Email ?? "No email")</p>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-700">
+                                    @if (user.Employee != null)
+                                    {
+                                        <span>@user.Employee.FullName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-gray-400">Not linked</span>
+                                    }
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="flex items-center gap-1.5 text-sm @roleColorClass">
+                                        <i class="bi @roleIcon"></i> @user.Role
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">@(user.CreatedAt?.ToString("MMM dd, yyyy") ?? "N/A")</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2.5 py-1 @statusColorClass rounded-full text-xs font-bold border">@user.Status</span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex justify-end gap-2 text-gray-400">
+                                        <button onclick="openEditUserModal(@user.UserID)" class="hover:text-gray-600 transition-colors p-1" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @if (user.Status == "Active")
+                                        {
+                                            <button onclick="openDeactivateModal(@user.UserID, '@user.Username')" class="hover:text-blue-600 transition-colors p-1" title="Archive">
+                                                <i class="bi bi-archive"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button onclick="openActivateModal(@user.UserID, '@user.Username')" class="hover:text-green-600 transition-colors p-1" title="Restore">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                <i class="bi bi-people text-4xl text-gray-300 mb-2"></i>
+                                <p>No users found.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="md:hidden space-y-4 p-4 bg-gray-50">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var user in Model)
+                {
+                    var statusColorClass = user.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-600 border-gray-200";
+                    var roleColorClass = user.Role == "Admin" ? "text-purple-700 bg-purple-50 border-purple-100" : "text-gray-700 bg-gray-100";
+                    var roleIcon = user.Role == "Admin" ? "bi-shield-check" : (user.Role == "Manager" ? "bi-person-badge" : "bi-person");
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <p class="font-bold text-gray-800 text-sm">@user.Username</p>
+                                <p class="text-xs text-gray-500">@(user.Employee?.Email ?? "No email")</p>
+                            </div>
+                            <span class="flex items-center gap-1.5 text-xs font-bold @roleColorClass px-2 py-1 rounded-full border">
+                                <i class="bi @roleIcon"></i> @user.Role
+                            </span>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-600 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Employee</span>
+                                <span class="font-medium text-gray-700">@(user.Employee?.FullName ?? "Not linked")</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Created</span>
+                                <span class="font-medium text-gray-700">@(user.CreatedAt?.ToString("MMM dd, yyyy") ?? "N/A")</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-500">Status</span>
+                                <span class="px-2.5 py-0.5 @statusColorClass rounded-full text-xs font-bold border">@user.Status</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                            <button onclick="openEditUserModal(@user.UserID)" class="text-gray-500 hover:text-gray-700 p-2">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            @if (user.Status == "Active")
+                            {
+                                <button onclick="openDeactivateModal(@user.UserID, '@user.Username')" class="text-gray-500 hover:text-blue-600 p-2">
+                                    <i class="bi bi-archive"></i> Archive
+                                </button>
+                            }
+                            else
+                            {
+                                <button onclick="openActivateModal(@user.UserID, '@user.Username')" class="text-gray-500 hover:text-green-600 p-2">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center text-gray-500">
+                    <i class="bi bi-people text-4xl text-gray-300 mb-2"></i>
+                    <p>No users found.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Add New User Modal -->
+<div id="addUserModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-white font-bold text-lg tracking-wide">ADD NEW USER</h3>
+            <button onclick="toggleModal('addUserModal')" class="text-white/80 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <form asp-action="CreateUser" method="post">
+            <div class="flex flex-col lg:flex-row">
+                <!-- Main Content Form -->
+                <div class="flex-1 p-6 lg:border-r border-gray-100">
+                    <div class="space-y-6">
+                        <!-- User Link & Account -->
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">User Link & Account</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Employee <span class="text-red-500">*</span></label>
+                                    <select name="EmployeeID" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                        <option value="">Select employee...</option>
+                                        @foreach (var employee in availableEmployees)
+                                        {
+                                            <option value="@employee.EmployeeID">@employee.FullName</option>
+                                        }
+                                    </select>
+                                    <p class="text-[10px] text-gray-400 mt-1">Select an existing employee to create a user account for.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Details -->
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Account Details</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Username <span class="text-red-500">*</span></label>
+                                    <input type="text" name="Username" required placeholder="employee.username" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Password <span class="text-red-500">*</span></label>
+                                    <input type="password" name="Password" required placeholder="Enter password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Role <span class="text-red-500">*</span></label>
+                                    <select name="Role" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                        <option value="">Select role...</option>
+                                        <option value="SuperAdmin">SuperAdmin</option>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Manager">Manager</option>
+                                        <option value="Emp">Employee</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Status</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-2">User Status</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                                            <input type="radio" name="Status" value="Active" checked class="text-[#3D4637] focus:ring-[#3D4637]">
+                                            Active
+                                        </label>
+                                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                                            <input type="radio" name="Status" value="Inactive" class="text-[#3D4637] focus:ring-[#3D4637]">
+                                            Inactive
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="w-full lg:w-80 bg-gray-50/50 p-6 space-y-6">
+                    <!-- Role Descriptions -->
+                    <div>
+                        <h5 class="text-xs font-bold text-gray-500 uppercase mb-4">ROLE DESCRIPTIONS</h5>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-700">Admin</p>
+                                <p class="text-[11px] text-gray-500 leading-tight">Administrative access. Can manage employees, inventory, and system configurations.</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-gray-700">Manager</p>
+                                <p class="text-[11px] text-gray-500 leading-tight">Management-level access. Can supervise employees, handle inventory/sales, and oversee daily operations.</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-gray-700">Employee</p>
+                                <p class="text-[11px] text-gray-500 leading-tight">Basic system access. Can view personal schedules, clock in/out, and file requests. No management access.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Requirements -->
+                    <div>
+                        <h5 class="text-xs font-bold text-gray-500 uppercase mb-3">PASSWORD REQUIREMENTS</h5>
+                        <ul class="space-y-1.5">
+                            <li class="flex items-center gap-2 text-[11px] text-gray-500">
+                                <span class="w-1 h-1 rounded-full bg-gray-400"></span> Minimum 8 characters
+                            </li>
+                            <li class="flex items-center gap-2 text-[11px] text-gray-500">
+                                <span class="w-1 h-1 rounded-full bg-gray-400"></span> At least 1 uppercase letter
+                            </li>
+                            <li class="flex items-center gap-2 text-[11px] text-gray-500">
+                                <span class="w-1 h-1 rounded-full bg-gray-400"></span> At least 1 lowercase letter
+                            </li>
+                            <li class="flex items-center gap-2 text-[11px] text-gray-500">
+                                <span class="w-1 h-1 rounded-full bg-gray-400"></span> At least 1 number
+                            </li>
+                             <li class="flex items-center gap-2 text-[11px] text-gray-500">
+                                <span class="w-1 h-1 rounded-full bg-gray-400"></span> At least 1 special character
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-white px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="toggleModal('addUserModal')" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Save User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editUserModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Modal Header -->
+        <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-white font-bold text-lg tracking-wide">EDIT USER</h3>
+            <button onclick="toggleModal('editUserModal')" class="text-white/80 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <form asp-action="UpdateUser" method="post" id="editUserForm">
+            <input type="hidden" name="UserID" id="editUserId">
+            <div class="p-6">
+                <div class="space-y-6">
+                    <!-- Account Details -->
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Account Details</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Employee</label>
+                                <input type="text" id="editEmployeeName" readonly class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 text-gray-500">
+                                <p class="text-[10px] text-gray-400 mt-1">Employee assignment cannot be changed.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Username <span class="text-red-500">*</span></label>
+                                <input type="text" name="Username" id="editUsername" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">New Password</label>
+                                <input type="password" name="Password" id="editPassword" placeholder="Leave blank to keep current password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                <p class="text-[10px] text-gray-400 mt-1">Leave blank to keep current password.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Role <span class="text-red-500">*</span></label>
+                                <select name="Role" id="editRole" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                    <option value="">Select role...</option>
+                                    <option value="SuperAdmin">SuperAdmin</option>
+                                    <option value="Admin">Admin</option>
+                                    <option value="Manager">Manager</option>
+                                    <option value="Emp">Employee</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-white px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="toggleModal('editUserModal')" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Deactivate User Modal -->
+<div id="deactivateModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <i class="bi bi-exclamation-triangle text-red-600"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Deactivate User</h3>
+            <p class="text-sm text-gray-600 text-center mb-6">
+                Are you sure you want to deactivate user <strong id="deactivateUsername"></strong>?
+                This will prevent them from logging into the system.
+            </p>
+            <form asp-action="DeactivateUser" method="post">
+                <input type="hidden" name="id" id="deactivateUserId">
+                <div class="flex gap-3">
+                    <button type="button" onclick="toggleModal('deactivateModal')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">Deactivate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Activate User Modal -->
+<div id="activateModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
+                <i class="bi bi-check-circle text-green-600"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Activate User</h3>
+            <p class="text-sm text-gray-600 text-center mb-6">
+                Are you sure you want to activate user <strong id="activateUsername"></strong>?
+                This will allow them to log into the system.
+            </p>
+            <form asp-action="ActivateUser" method="post">
+                <input type="hidden" name="id" id="activateUserId">
+                <div class="flex gap-3">
+                    <button type="button" onclick="toggleModal('activateModal')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">Activate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.toggle('hidden');
+
+            // Reset forms when closing
+            if (modal.classList.contains('hidden')) {
+                const forms = modal.querySelectorAll('form');
+                forms.forEach(form => form.reset());
+            }
+        }
+    }
+
+    function openEditUserModal(userId) {
+        fetch(`/UserManagement/GetUser/${userId}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('editUserId').value = data.userID;
+                document.getElementById('editUsername').value = data.username;
+                document.getElementById('editRole').value = data.role;
+                document.getElementById('editEmployeeName').value = data.employeeName;
+
+                toggleModal('editUserModal');
+            })
+            .catch(error => {
+                console.error('Error fetching user data:', error);
+                alert('Error loading user data');
+            });
+    }
+
+    function openDeactivateModal(userId, username) {
+        document.getElementById('deactivateUserId').value = userId;
+        document.getElementById('deactivateUsername').textContent = username;
+        toggleModal('deactivateModal');
+    }
+
+    function openActivateModal(userId, username) {
+        document.getElementById('activateUserId').value = userId;
+        document.getElementById('activateUsername').textContent = username;
+        toggleModal('activateModal');
+    }
+
+    // Auto-submit search form when filters change
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.querySelector('input[name="searchTerm"]');
+        const roleFilter = document.querySelector('select[name="roleFilter"]');
+        const statusFilter = document.querySelector('select[name="statusFilter"]');
+
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('filterForm').submit();
+                }
+            });
+        }
+
+        if (roleFilter) {
+            roleFilter.addEventListener('change', function() {
+                document.getElementById('filterForm').submit();
+            });
+        }
+
+        if (statusFilter) {
+            statusFilter.addEventListener('change', function() {
+                document.getElementById('filterForm').submit();
+            });
+        }
+    });
+</script>

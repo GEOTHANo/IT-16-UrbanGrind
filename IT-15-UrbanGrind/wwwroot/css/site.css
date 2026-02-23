@@ -1,0 +1,102 @@
+/* Minimal overrides — Tailwind handles the bulk of styling */
+
+/* Scrollbar styling for sidebar */
+#sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+#sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+#sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+/* Responsive table wrapper */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Sticky table columns for mobile */
+.table-sticky-col {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Touch-friendly minimum sizes for mobile */
+@media (max-width: 768px) {
+
+  button,
+  a.btn,
+  .btn {
+    min-height: 44px;
+  }
+
+  /* Ensure modals are properly sized on mobile */
+  .modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  /* Stack button groups on mobile */
+  .button-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .button-group>* {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .button-group>*:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Improve modal responsiveness */
+@media (max-width: 640px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+
+  /* Make all modals full width on small screens */
+  .fixed.inset-0>div {
+    max-width: 100%;
+    margin: 0.5rem;
+  }
+}
+
+/* Responsive text utilities */
+@media (max-width: 640px) {
+  .text-responsive-sm {
+    font-size: 0.875rem;
+  }
+
+  .text-responsive-xs {
+    font-size: 0.75rem;
+  }
+}
+
+/* Improve table responsiveness */
+@media (max-width: 768px) {
+  table {
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 0.5rem !important;
+  }
+}

@@ -1,0 +1,8 @@
+﻿C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(4903,5): error MSB3027: Could not copy "obj\Debug\net10.0\IT-15-UrbanGrind.dll" to "bin\Debug\net10.0\IT-15-UrbanGrind.dll". Exceeded retry count of 10. Failed. The file is locked by: "Microsoft Visual Studio Insiders (5128), IIS Express Worker Process (9160)" [C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj]
+C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(4903,5): error MSB3021: Unable to copy file "obj\Debug\net10.0\IT-15-UrbanGrind.dll" to "bin\Debug\net10.0\IT-15-UrbanGrind.dll". The process cannot access the file 'C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\bin\Debug\net10.0\IT-15-UrbanGrind.dll' because it is being used by another process. [C:\Users\Geoff\source\repos\IT-15-UrbanGrind\IT-15-UrbanGrind\IT-15-UrbanGrind.csproj]
+
+Build FAILED.
+    24 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:12.71

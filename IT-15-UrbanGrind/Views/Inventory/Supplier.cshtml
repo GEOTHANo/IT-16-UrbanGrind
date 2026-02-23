@@ -1,0 +1,567 @@
+@model List<IT_15_UrbanGrind.Models.Supplier>
+@{
+    ViewData["Title"] = "Supplier Management";
+    var status = ViewBag.StatusFilter as string ?? "All Statuses";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+}
+
+<div class="flex flex-col gap-6">
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
+                    <i class="bi bi-truck text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">Total Suppliers</p>
+                    <h3 class="text-2xl font-bold text-gray-800">@ViewBag.TotalSuppliers</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-green-50 text-green-600 rounded-lg flex items-center justify-center">
+                    <i class="bi bi-check-circle text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">Active</p>
+                    <h3 class="text-2xl font-bold text-gray-800">@ViewBag.ActiveSuppliers</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-3">
+        <button onclick="toggleModal('addItemModal')" class="w-full sm:w-auto bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm">
+            <i class="bi bi-plus-lg"></i>
+            <span>Add Item</span>
+        </button>
+        <button onclick="toggleModal('addSupplierModal')" class="w-full sm:w-auto bg-[#3D4637] text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-[#2c3328] transition-colors text-sm font-medium shadow-sm">
+            <i class="bi bi-plus-lg"></i>
+            <span>Add Supplier</span>
+        </button>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <form method="get" action="@Url.Action("Supplier")" class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <div class="flex flex-col lg:flex-row items-center gap-4">
+            <div class="w-full lg:flex-1 relative">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Search suppliers..." 
+                       class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
+            </div>
+            <div class="flex items-center gap-3 w-full lg:w-auto">
+                <select name="statusFilter" onchange="this.form.submit()" class="flex-1 lg:w-48 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
+                    <option value="All Statuses" selected="@(status == "All Statuses")">All Statuses</option>
+                    <option value="Active" selected="@(status == "Active")">Active</option>
+                    <option value="Inactive" selected="@(status == "Inactive")">Inactive</option>
+                </select>
+                <div class="flex gap-2">
+                    <button type="submit" class="hidden">Search</button>
+                    <button type="button" onclick="window.location.href='@Url.Action("Supplier")'" class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" title="Clear Filters">
+                        <i class="bi bi-arrow-counterclockwise text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Suppliers Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[900px]">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100">
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600">Supplier Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600">Contact Number</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600">Email Address</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600">Products</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
+                        <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var supplier in Model)
+                        {
+                            var statusColorClass = supplier.Status == "Active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600";
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-sm">
+                                            @supplier.Initials
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-800">@supplier.SupplierName</p>
+                                            <p class="text-xs text-gray-500">SUP-@supplier.SupplierID.ToString("D3")</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-700">@supplier.ContactNumber</td>
+                                <td class="px-6 py-4 text-sm text-gray-700">@supplier.Email</td>
+                                <td class="px-6 py-4 text-sm text-gray-700">@supplier.PrimaryProducts</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @statusColorClass">
+                                        @supplier.Status
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex justify-end gap-2 text-gray-400">
+                                        <button onclick="editSupplier(@supplier.SupplierID)" class="hover:text-gray-600 transition-colors p-1" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @if (supplier.Status == "Active")
+                                        {
+                                            <button onclick="confirmArchive(@supplier.SupplierID, '@supplier.SupplierName')" class="hover:text-blue-600 transition-colors p-1" title="Archive">
+                                                <i class="bi bi-archive"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button onclick="confirmRestore(@supplier.SupplierID, '@supplier.SupplierName')" class="hover:text-green-600 transition-colors p-1" title="Restore">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                <i class="bi bi-truck text-4xl text-gray-300 mb-2"></i>
+                                <p>No suppliers found.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="md:hidden space-y-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var supplier in Model)
+            {
+                var statusColorClass = supplier.Status == "Active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600";
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-sm">@supplier.Initials</div>
+                            <div>
+                                <p class="font-semibold text-gray-800 text-sm">@supplier.SupplierName</p>
+                                <p class="text-xs text-gray-500">SUP-@supplier.SupplierID.ToString("D3")</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @statusColorClass">@supplier.Status</span>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-600 mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-telephone text-gray-400"></i>
+                            <span>@(supplier.ContactNumber ?? "N/A")</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-envelope text-gray-400"></i>
+                            <span>@(supplier.Email ?? "N/A")</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-box text-gray-400"></i>
+                            <span class="truncate">@(supplier.PrimaryProducts ?? "N/A")</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                        <button onclick="editSupplier(@supplier.SupplierID)" class="text-gray-500 hover:text-gray-700 p-2"><i class="bi bi-pencil"></i> Edit</button>
+                        @if (supplier.Status == "Active")
+                        {
+                            <button onclick="confirmArchive(@supplier.SupplierID, '@supplier.SupplierName')" class="text-gray-500 hover:text-blue-600 p-2"><i class="bi bi-archive"></i> Archive</button>
+                        }
+                        else
+                        {
+                            <button onclick="confirmRestore(@supplier.SupplierID, '@supplier.SupplierName')" class="text-gray-500 hover:text-green-600 p-2"><i class="bi bi-arrow-counterclockwise"></i> Restore</button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center text-gray-500">
+                <i class="bi bi-truck text-4xl text-gray-300 mb-2"></i>
+                <p>No suppliers found.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Add Supplier Modal -->
+<div id="addSupplierModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="CreateSupplier" method="post">
+            <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-white font-bold text-lg tracking-wide">ADD NEW SUPPLIER</h3>
+                <button type="button" onclick="toggleModal('addSupplierModal')" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-2 mb-4">Supplier Information</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">First Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="FirstName" required placeholder="e.g. Maria" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Last Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="LastName" required placeholder="e.g. Santos" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Middle Name</label>
+                            <input type="text" name="MiddleName" placeholder="Optional" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Contact Number</label>
+                            <input type="text" name="ContactNumber" placeholder="09XX-XXX-XXXX" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Email Address <span class="text-red-500">*</span></label>
+                            <input type="email" name="Email" required placeholder="contact@supplier.com" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-2 mb-4">Additional Details</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address</label>
+                            <textarea name="Address" rows="2" placeholder="Supplier Location" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Primary Products</label>
+                            <textarea name="PrimaryProducts" rows="2" placeholder="e.g., Coffee Beans, Milk, Syrups" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100">
+                <button type="button" onclick="toggleModal('addSupplierModal')" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Save Supplier</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add New Item Modal -->
+<div id="addItemModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="CreateItem" asp-controller="Inventory" method="post">
+        <!-- Modal Header -->
+        <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-white font-bold text-lg tracking-wide">ADD NEW ITEM</h3>
+            <button type="button" onclick="toggleModal('addItemModal')" class="text-white/80 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <div class="flex flex-col lg:flex-row">
+            <!-- Main Content Form -->
+            <div class="flex-1 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
+                <div class="space-y-6">
+                    <!-- Basic Information -->
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">BASIC INFORMATION</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Item Name <span class="text-red-500">*</span></label>
+                                <input type="text" name="ItemName" placeholder="e.g. Arabica Coffee Beans" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Description</label>
+                                <textarea name="Description" rows="3" placeholder="Enter item description..." class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Category <span class="text-red-500">*</span></label>
+                                    <select name="Category" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                        <option value="">Select Category...</option>
+                                        <option value="Main Categories">Main Categories</option>
+                                        <option value="Food & Add-ons">Food & Add-ons</option>
+                                        <option value="Packaging & Serving">Packaging & Serving</option>
+                                        <option value="Equipment & Cleaning">Equipment & Cleaning</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Unit of Measurement <span class="text-red-500">*</span></label>
+                                    <select name="UnitMeasurement" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                        <option value="">Select Unit...</option>
+                                        <option value="Milliliter">Milliliter</option>
+                                        <option value="Liter">Liter</option>
+                                        <option value="Gallon">Gallon</option>
+                                        <option value="Gram">Gram</option>
+                                        <option value="Kilogram">Kilogram</option>
+                                        <option value="Piece">Piece</option>
+                                        <option value="Pack">Pack</option>
+                                        <option value="Box">Box</option>
+                                        <option value="Set">Set</option>
+                                        <option value="Roll">Roll</option>
+                                        <option value="Bundle">Bundle</option>
+                                        <option value="Bottle">Bottle</option>
+                                        <option value="Can">Can</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing & Supplier -->
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">PRICING & SUPPLIER</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Unit Price (₱) <span class="text-red-500">*</span></label>
+                                <input type="number" step="0.01" name="UnitPrice" placeholder="0.00" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Supplier <span class="text-red-500">*</span></label>
+                                <select name="SupplierID" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                    <option value="">Select Supplier...</option>
+                                    @if (ViewBag.Suppliers != null)
+                                    {
+                                        @foreach (var supplier in (List<IT_15_UrbanGrind.Models.Supplier>)ViewBag.Suppliers)
+                                        {
+                                            <option value="@supplier.SupplierID">@supplier.SupplierName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Settings -->
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">INVENTORY SETTINGS</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Reorder Level</label>
+                                <input type="number" step="0.01" name="ReorderLevel" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Min Stock</label>
+                                <input type="number" step="0.01" name="MinStock" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Initial Qty</label>
+                                <input type="number" step="0.01" name="InitialQuantity" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="w-full md:w-80 bg-gray-50/50 p-6 space-y-6">
+                <!-- Preview Card -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex items-center gap-2">
+                        <i class="bi bi-eye text-gray-400"></i>
+                        <span class="text-xs font-bold text-gray-600">Item Preview</span>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-500">Name:</span>
+                            <span class="font-medium text-gray-800 text-right">Coffee Beans</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-500">Category:</span>
+                            <span class="font-medium text-gray-800">Beverage (kg)</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-500">Price:</span>
+                            <span class="font-medium text-gray-800">₱450.00 / kg</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-500">Supplier:</span>
+                            <span class="font-medium text-gray-800">ABC Supply Co.</span>
+                        </div>
+                        <div class="flex justify-between text-xs items-center">
+                            <span class="text-gray-500">Status:</span>
+                            <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-[10px] font-bold">Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Helper Text -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                    <div class="flex gap-2 mb-2">
+                        <i class="bi bi-info-circle text-blue-500 text-sm"></i>
+                        <h5 class="text-xs font-bold text-blue-700">Reorder Levels</h5>
+                    </div>
+                    <p class="text-xs text-blue-600 leading-relaxed">
+                        Set the Reorder Level to receive alerts when stock is running low. The Min Stock is your critical buffer level.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+            <button type="button" onclick="toggleModal('addItemModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+            <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Create Item</button>
+        </div>
+    </form>
+    </div>
+</div>
+
+<!-- Edit Supplier Modal -->
+<div id="editSupplierModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="UpdateSupplier" method="post">
+            <input type="hidden" name="SupplierID" id="edit_SupplierID">
+            <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-white font-bold text-lg tracking-wide">EDIT SUPPLIER</h3>
+                <button type="button" onclick="toggleModal('editSupplierModal')" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-2 mb-4">Supplier Information</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">First Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="FirstName" id="edit_FirstName" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Last Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="LastName" id="edit_LastName" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Middle Name</label>
+                            <input type="text" name="MiddleName" id="edit_MiddleName" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Contact Number</label>
+                            <input type="text" name="ContactNumber" id="edit_ContactNumber" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Email Address <span class="text-red-500">*</span></label>
+                            <input type="email" name="Email" id="edit_Email" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-2 mb-4">Additional Details</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address</label>
+                            <textarea name="Address" id="edit_Address" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Primary Products</label>
+                            <textarea name="PrimaryProducts" id="edit_PrimaryProducts" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100">
+                <button type="button" onclick="toggleModal('editSupplierModal')" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update Supplier</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Archive Modal -->
+<div id="archiveModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6 text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-exclamation-triangle text-3xl text-red-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Archive Supplier?</h3>
+            <p class="text-gray-600 mb-2">Are you sure you want to archive this supplier?</p>
+            <p class="text-gray-500 text-sm mb-6" id="archive_Info"></p>
+            
+            <form asp-action="ArchiveSupplier" method="post" class="flex gap-3 justify-center">
+                <input type="hidden" name="id" id="archive_ID">
+                <button type="button" onclick="toggleModal('archiveModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors">Yes, Archive</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Modal -->
+<div id="restoreModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6 text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-arrow-counterclockwise text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Restore Supplier?</h3>
+            <p class="text-gray-600 mb-2">Are you sure you want to restore this supplier?</p>
+            <p class="text-gray-500 text-sm mb-6" id="restore_Info"></p>
+            
+            <form asp-action="RestoreSupplier" method="post" class="flex gap-3 justify-center">
+                <input type="hidden" name="id" id="restore_ID">
+                <button type="button" onclick="toggleModal('restoreModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">Yes, Restore</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.toggle('hidden');
+        }
+    }
+
+    function editSupplier(id) {
+        fetch(`/Inventory/GetSupplier/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('edit_SupplierID').value = data.supplierID;
+                document.getElementById('edit_FirstName').value = data.firstName;
+                document.getElementById('edit_LastName').value = data.lastName;
+                document.getElementById('edit_MiddleName').value = data.middleName || '';
+                document.getElementById('edit_ContactNumber').value = data.contactNumber || '';
+                document.getElementById('edit_Email').value = data.email;
+                document.getElementById('edit_Address').value = data.address || '';
+                document.getElementById('edit_PrimaryProducts').value = data.primaryProducts || '';
+                toggleModal('editSupplierModal');
+            })
+            .catch(error => {
+                console.error('Error fetching supplier data:', error);
+                alert('An error occurred while fetching supplier details.');
+            });
+    }
+
+    function confirmArchive(id, name) {
+        document.getElementById('archive_ID').value = id;
+        document.getElementById('archive_Info').textContent = name + ' will be moved to inactive status.';
+        toggleModal('archiveModal');
+    }
+
+    function confirmRestore(id, name) {
+        document.getElementById('restore_ID').value = id;
+        document.getElementById('restore_Info').textContent = name + ' will be restored to active status.';
+        toggleModal('restoreModal');
+    }
+</script>

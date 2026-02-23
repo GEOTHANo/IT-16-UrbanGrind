@@ -1,0 +1,538 @@
+@model List<IT_15_UrbanGrind.Models.Items>
+@{
+    ViewData["Title"] = "Inventory Items";
+}
+
+<div class="flex flex-col gap-6">
+    @if (TempData["Success"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+            <span class="block sm:inline">@TempData["Success"]</span>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+            <span class="block sm:inline">@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div class="flex gap-3 w-full md:w-auto">
+            <button onclick="toggleModal('addStockModal')" class="flex-1 md:flex-none justify-center bg-[#3D4637] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#2c3328] transition-colors text-sm font-medium shadow-sm">
+                <i class="bi bi-plus-lg"></i>
+                ADD STOCK
+            </button>
+            <button onclick="toggleModal('checkInventoryModal')" class="flex-1 md:flex-none justify-center bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm">
+                <i class="bi bi-clipboard-check"></i>
+                CHECK INVENTORY
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <form method="get" action="@Url.Action("InventoryItems")" class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-4">
+            <div class="flex-1 relative">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" placeholder="Search items by name..." 
+                       class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <select name="categoryFilter" onchange="this.form.submit()" class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
+                    <option value="All Categories">All Categories</option>
+                    <option value="Main Categories" selected="@(ViewBag.CategoryFilter == "Main Categories")">Main Categories</option>
+                    <option value="Food & Add-ons" selected="@(ViewBag.CategoryFilter == "Food & Add-ons")">Food & Add-ons</option>
+                    <option value="Packaging & Serving" selected="@(ViewBag.CategoryFilter == "Packaging & Serving")">Packaging & Serving</option>
+                    <option value="Equipment & Cleaning" selected="@(ViewBag.CategoryFilter == "Equipment & Cleaning")">Equipment & Cleaning</option>
+                    <option value="Others" selected="@(ViewBag.CategoryFilter == "Others")">Others</option>
+                </select>
+                <select name="statusFilter" onchange="this.form.submit()" class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
+                    <option value="Status: All">Status: All</option>
+                    <option value="Active" selected="@(ViewBag.StatusFilter == "Active")">Active</option>
+                    <option value="Inactive" selected="@(ViewBag.StatusFilter == "Inactive")">Inactive</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <!-- Items Catalog -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-bold text-gray-800">Items Catalog</h3>
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100">
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Category</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Quantity</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Price</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Supplier</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
+                        <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            var stockStatusClass = item.InitialQuantity <= item.MinStock ? "text-red-600" : (item.InitialQuantity <= item.ReorderLevel ? "text-orange-600" : "text-gray-700");
+                            var statusBadgeClass = item.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-50 text-gray-700 border-gray-200";
+                            
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <p class="text-sm font-semibold text-gray-800">@item.ItemName</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-sm text-gray-700">@item.Category</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-1">
+                                        <p class="text-sm font-semibold @stockStatusClass">@item.InitialQuantity @item.UnitMeasurement</p>
+                                        @if (item.InitialQuantity <= item.ReorderLevel)
+                                        {
+                                            <i class="bi bi-exclamation-triangle-fill @(item.InitialQuantity <= item.MinStock ? "text-red-500" : "text-orange-500") text-xs"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-sm text-gray-700">₱@item.UnitPrice.ToString("N2")</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-sm text-gray-700">@(item.Supplier?.SupplierName ?? "N/A")</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-medium border @statusBadgeClass">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="editItem(@item.ItemID)" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Edit">
+                                            <i class="bi bi-pencil text-gray-600"></i>
+                                        </button>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <button onclick="confirmArchive(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Archive">
+                                                <i class="bi bi-archive text-gray-600"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button onclick="confirmRestore(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Restore">
+                                                <i class="bi bi-arrow-counterclockwise text-gray-600"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="px-6 py-8 text-center text-gray-500">No items found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile View remains similar but dynamic -->
+        <div class="md:hidden space-y-4 p-4 bg-gray-50">
+             @if (Model != null && Model.Any())
+             {
+                 @foreach (var item in Model)
+                 {
+                    var stockStatusClass = item.InitialQuantity <= item.MinStock ? "text-red-600" : (item.InitialQuantity <= item.ReorderLevel ? "text-orange-600" : "text-gray-700");
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <p class="font-semibold text-gray-800 text-sm">@item.ItemName</p>
+                                <p class="text-xs text-gray-500">@item.Category</p>
+                            </div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(item.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-50 text-gray-700 border-gray-200")">@item.Status</span>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-600 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Quantity</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="font-semibold @stockStatusClass">@item.InitialQuantity @item.UnitMeasurement</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Price</span>
+                                <span class="font-semibold text-gray-800">₱@item.UnitPrice.ToString("N2")</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Supplier</span>
+                                <span class="font-medium">@(item.Supplier?.SupplierName ?? "N/A")</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                            <button onclick="editItem(@item.ItemID)" class="text-gray-500 hover:text-gray-700 p-2"><i class="bi bi-pencil"></i></button>
+                            @if (item.Status == "Active")
+                            {
+                                <button onclick="confirmArchive(@item.ItemID, '@item.ItemName')" class="text-gray-500 hover:text-gray-700 p-2"><i class="bi bi-archive"></i></button>
+                            }
+                            else
+                            {
+                                <button onclick="confirmRestore(@item.ItemID, '@item.ItemName')" class="text-gray-500 hover:text-gray-700 p-2"><i class="bi bi-arrow-counterclockwise"></i></button>
+                            }
+                        </div>
+                    </div>
+                 }
+             }
+        </div>
+    </div>
+</div>
+
+<!-- Check Inventory Modal -->
+<div id="checkInventoryModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="AdjustStock" asp-controller="Inventory" method="post">
+            <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-white font-bold text-lg tracking-wide">CHECK / ADJUST INVENTORY</h3>
+                <button type="button" onclick="toggleModal('checkInventoryModal')" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Select Item <span class="text-red-500">*</span></label>
+                        <select id="check_ItemID" name="ItemID" required onchange="fetchCurrentStock(this.value)" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                            <option value="">Choose an item to check...</option>
+                            @if (ViewBag.AllItems != null)
+                            {
+                                @foreach (var item in (List<IT_15_UrbanGrind.Models.Items>)ViewBag.AllItems)
+                                {
+                                    <option value="@item.ItemID">@item.ItemName (@item.UnitMeasurement)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-bold text-gray-500 uppercase">Current Total Stock</p>
+                            <p class="text-2xl font-bold text-gray-800" id="current_stock_display">0.00</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold text-gray-500 uppercase">Unit</p>
+                            <p class="text-lg font-semibold text-gray-600" id="current_unit_display">---</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Branch <span class="text-red-500">*</span></label>
+                            <select name="BranchID" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                <option value="">Choose branch for deduction...</option>
+                                @if (ViewBag.Branches != null)
+                                {
+                                    @foreach (var branch in (List<IT_15_UrbanGrind.Models.Branch>)ViewBag.Branches)
+                                    {
+                                        <option value="@branch.BranchID">@branch.BranchName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Quantity to Deduct <span class="text-red-500">*</span></label>
+                            <input type="number" name="AdjustmentQuantity" required step="0.01" min="0.01" placeholder="Enter amount to reduce" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Reason / Invoice (Optional)</label>
+                        <input type="text" name="Invoice" placeholder="e.g. Damage, Usage, Transfer" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
+                <button type="button" onclick="toggleModal('checkInventoryModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 shadow-sm transition-colors">Adjust Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Stock Modal -->
+<div id="addStockModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="CreateStock" method="post">
+            <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-white font-bold text-lg tracking-wide">ADD STOCK</h3>
+                <button type="button" onclick="toggleModal('addStockModal')" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Select Item <span class="text-red-500">*</span></label>
+                        <select name="ItemID" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                            <option value="">Select Item...</option>
+                            @if (ViewBag.AllItems != null)
+                            {
+                                @foreach (var item in (List<IT_15_UrbanGrind.Models.Items>)ViewBag.AllItems)
+                                {
+                                    <option value="@item.ItemID">@item.ItemName (@item.UnitMeasurement)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Branch <span class="text-red-500">*</span></label>
+                            <select name="BranchID" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                <option value="">Select Branch...</option>
+                                @if (ViewBag.Branches != null)
+                                {
+                                    @foreach (var branch in (List<IT_15_UrbanGrind.Models.Branch>)ViewBag.Branches)
+                                    {
+                                        <option value="@branch.BranchID">@branch.BranchName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Invoice Number</label>
+                            <input type="text" name="Invoice" placeholder="Optional" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Quantity <span class="text-red-500">*</span></label>
+                        <input type="number" step="1" name="Quantity" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
+                <button type="button" onclick="toggleModal('addStockModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Add Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Item Modal -->
+<div id="editItemModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <form asp-action="UpdateItem" method="post">
+            <input type="hidden" name="ItemID" id="edit_ItemID">
+            <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-white font-bold text-lg tracking-wide">EDIT ITEM</h3>
+                <button type="button" onclick="toggleModal('editItemModal')" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left Column -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">BASIC INFORMATION</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Item Name <span class="text-red-500">*</span></label>
+                                    <input type="text" name="ItemName" id="edit_ItemName" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Description</label>
+                                    <textarea name="Description" id="edit_Description" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Category <span class="text-red-500">*</span></label>
+                                        <select name="Category" id="edit_Category" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                            <option value="">Select Category...</option>
+                                            <option value="Main Categories">Main Categories</option>
+                                            <option value="Food & Add-ons">Food & Add-ons</option>
+                                            <option value="Packaging & Serving">Packaging & Serving</option>
+                                            <option value="Equipment & Cleaning">Equipment & Cleaning</option>
+                                            <option value="Others">Others</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Unit of Measurement <span class="text-red-500">*</span></label>
+                                        <select name="UnitMeasurement" id="edit_UnitMeasurement" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                            <option value="">Select Unit...</option>
+                                            <option value="Milliliter">Milliliter</option>
+                                            <option value="Liter">Liter</option>
+                                            <option value="Gallon">Gallon</option>
+                                            <option value="Gram">Gram</option>
+                                            <option value="Kilogram">Kilogram</option>
+                                            <option value="Piece">Piece</option>
+                                            <option value="Pack">Pack</option>
+                                            <option value="Box">Box</option>
+                                            <option value="Set">Set</option>
+                                            <option value="Roll">Roll</option>
+                                            <option value="Bundle">Bundle</option>
+                                            <option value="Bottle">Bottle</option>
+                                            <option value="Can">Can</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">PRICING & INVENTORY</h4>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Unit Price (₱) <span class="text-red-500">*</span></label>
+                                        <input type="number" step="0.01" name="UnitPrice" id="edit_UnitPrice" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Supplier <span class="text-red-500">*</span></label>
+                                        <select name="SupplierID" id="edit_SupplierID" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                            <option value="">Select Supplier...</option>
+                                            @if (ViewBag.Suppliers != null)
+                                            {
+                                                @foreach (var supplier in (List<IT_15_UrbanGrind.Models.Supplier>)ViewBag.Suppliers)
+                                                {
+                                                    <option value="@supplier.SupplierID">@supplier.SupplierName</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Reorder Level</label>
+                                        <input type="number" step="0.01" name="ReorderLevel" id="edit_ReorderLevel" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Min Stock</label>
+                                        <input type="number" step="0.01" name="MinStock" id="edit_MinStock" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Initial Qty</label>
+                                        <input type="number" step="0.01" name="InitialQuantity" id="edit_InitialQuantity" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
+                <button type="button" onclick="toggleModal('editItemModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update Item</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Archive Modal -->
+<div id="archiveModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6 text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-archive text-3xl text-red-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Archive Item?</h3>
+            <p class="text-gray-600 mb-2">Are you sure you want to archive this item?</p>
+            <p class="text-gray-500 text-sm mb-6" id="archive_Info"></p>
+            
+            <form asp-action="ArchiveItem" method="post" class="flex gap-3 justify-center">
+                <input type="hidden" name="id" id="archive_ID">
+                <button type="button" onclick="toggleModal('archiveModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors">Yes, Archive</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Modal -->
+<div id="restoreModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6 text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-arrow-counterclockwise text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Restore Item?</h3>
+            <p class="text-gray-600 mb-2">Are you sure you want to restore this item?</p>
+            <p class="text-gray-500 text-sm mb-6" id="restore_Info"></p>
+            
+            <form asp-action="RestoreItem" method="post" class="flex gap-3 justify-center">
+                <input type="hidden" name="id" id="restore_ID">
+                <button type="button" onclick="toggleModal('restoreModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">Yes, Restore</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.toggle('hidden');
+        }
+    }
+
+    function fetchCurrentStock(id) {
+        if (!id) {
+            document.getElementById('current_stock_display').textContent = '0.00';
+            document.getElementById('current_unit_display').textContent = '---';
+            return;
+        }
+        fetch(`/Inventory/GetItem?id=${id}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('current_stock_display').textContent = (data.initialQuantity || data.InitialQuantity || 0).toFixed(2);
+                document.getElementById('current_unit_display').textContent = data.unitMeasurement || data.UnitMeasurement || 'Units';
+            })
+            .catch(error => console.error('Error fetching stock:', error));
+    }
+
+    function editItem(id) {
+        fetch(`/Inventory/GetItem?id=${id}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('edit_ItemID').value = data.itemID || data.ItemID;
+                document.getElementById('edit_ItemName').value = data.itemName || data.ItemName;
+                document.getElementById('edit_Description').value = data.description || data.Description;
+                document.getElementById('edit_Category').value = data.category || data.Category;
+                document.getElementById('edit_UnitMeasurement').value = data.unitMeasurement || data.UnitMeasurement;
+                document.getElementById('edit_UnitPrice').value = data.unitPrice || data.UnitPrice;
+                document.getElementById('edit_SupplierID').value = data.supplierID || data.SupplierID;
+                document.getElementById('edit_ReorderLevel').value = data.reorderLevel || data.ReorderLevel;
+                document.getElementById('edit_MinStock').value = data.minStock || data.MinStock;
+                document.getElementById('edit_InitialQuantity').value = data.initialQuantity || data.InitialQuantity;
+                toggleModal('editItemModal');
+            })
+            .catch(error => console.error('Error fetching item data:', error));
+    }
+
+    function confirmArchive(id, name) {
+        document.getElementById('archive_ID').value = id;
+        document.getElementById('archive_Info').textContent = name + ' will be moved to inactive status.';
+        toggleModal('archiveModal');
+    }
+
+    function confirmRestore(id, name) {
+        document.getElementById('restore_ID').value = id;
+        document.getElementById('restore_Info').textContent = name + ' will be restored to active status.';
+        toggleModal('restoreModal');
+    }
+</script>

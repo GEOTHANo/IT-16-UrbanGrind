@@ -1,0 +1,292 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - UrbanGrind</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-image: url('/images/background_v3.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px 35px;
+            backdrop-filter: blur(10px);
+        }
+        
+        @@media (max-width: 480px) {
+            .login-container {
+                padding: 25px 25px;
+                max-width: 100%;
+            }
+        }
+        
+        .logo-container {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-container img {
+            height: 120px;
+            width: auto;
+            margin-bottom: 5px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        @@media (max-width: 480px) {
+            .login-container {
+                padding: 30px 25px;
+                max-width: 100%;
+            }
+            
+            .logo-container img {
+                height: 130px;
+            }
+        }
+        
+        .brand-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 5px;
+        }
+        
+        .brand-title .green {
+            color: #6B8E23;
+        }
+        
+        @@media (max-width: 480px) {
+            .brand-title {
+                font-size: 24px;
+            }
+        }
+        
+        .tagline {
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 20px;
+            padding-right: 45px; /* Add space for the eye icon */
+            border: 1px solid #d0d0d0;
+            border-radius: 25px;
+            font-size: 13px;
+            /* text-transform: uppercase; Removed per user request */
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .form-input::placeholder {
+            color: #999;
+            /* text-transform: uppercase; Removed */
+            letter-spacing: 0.5px;
+        }
+        
+        .form-input:focus {
+            border-color: #6B8E23;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(107, 142, 35, 0.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #888;
+            font-size: 1.1rem;
+            z-index: 10;
+            transition: color 0.3s;
+        }
+
+        .password-toggle:hover {
+            color: #333;
+        }
+        
+        .forgot-password {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+        
+        .forgot-password a {
+            font-size: 11px;
+            color: #666;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            transition: color 0.3s ease;
+        }
+        
+        .forgot-password a:hover {
+            color: #333;
+        }
+        
+        .confirm-btn {
+            width: 100%;
+            padding: 14px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .confirm-btn:hover {
+            background: #2d2d2d;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .confirm-btn:active {
+            transform: translateY(0);
+        }
+        
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+    </style>
+    <script>
+        function togglePasswordvisibility() {
+            var x = document.getElementById("passwordInput");
+            var icon = document.getElementById("toggleIcon");
+            if (x.type === "password") {
+                x.type = "text";
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+            } else {
+                x.type = "password";
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+            }
+        }
+    </script>
+</head>
+<body>
+    
+    <!-- Login Card -->
+    <div class="login-container">
+        
+        <!-- Logo and Branding -->
+        <div class="logo-container">
+            <img src="/images/ugmmLogo.png" alt="UrbanGrind Logo">
+            <div class="brand-title">
+                URBAN<span class="green">GRIND</span>
+            </div>
+            <div class="tagline">"Brewing Better Business"</div>
+        </div>
+        
+        <!-- Login Form -->
+        <form method="post" asp-action="Login" asp-controller="Account">
+            
+            <!-- Error Message -->
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-message">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>@ViewBag.Error</span>
+                </div>
+            }
+
+            
+            <!-- Username Input -->
+            <div class="form-group">
+                <input 
+                    type="text" 
+                    name="username" 
+                    placeholder="Username" 
+                    class="form-input"
+                    required
+                    autocomplete="username"
+                />
+            </div>
+            
+            <!-- Password Input -->
+            <div class="form-group">
+                <input 
+                    type="password" 
+                    name="password" 
+                    id="passwordInput"
+                    placeholder="Password" 
+                    class="form-input"
+                    required
+                    autocomplete="current-password"
+                />
+                <i class="bi bi-eye password-toggle" id="toggleIcon" onclick="togglePasswordvisibility()"></i>
+            </div>
+            
+            <!-- Forgot Password Link -->
+            <div class="forgot-password">
+                <a href="#">Forgot Password?</a>
+            </div>
+            
+            <!-- Confirm Button -->
+            <button type="submit" class="confirm-btn">
+                Confirm
+            </button>
+            
+        </form>
+    </div>
+    
+    
+</body>
+</html>

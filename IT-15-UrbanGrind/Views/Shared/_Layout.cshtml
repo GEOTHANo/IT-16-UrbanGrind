@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UrbanGrind</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false,
+            },
+            theme: {
+                extend: {
+                    colors: {
+                        sidebar: {
+                            DEFAULT: '#3D4637',
+                            dark: '#333b2e',
+                            light: '#4a5441',
+                            text: '#c8cdc4',
+                            active: 'rgba(255,255,255,0.12)',
+                            hover: 'rgba(255,255,255,0.08)',
+                        },
+                        'content-bg': '#f5f6f8',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Chevron rotation */
+        .chevron-icon {
+            transition: transform 0.2s ease;
+        }
+        .chevron-icon.rotated {
+            transform: rotate(180deg);
+        }
+        /* Sidebar scrollbar */
+        #sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.15) transparent;
+        }
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.15); border-radius: 4px; }
+        
+        /* Ensure submenus are hidden by default for jQuery slideToggle */
+        .submenu {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/IT_15_UrbanGrind.styles.css" asp-append-version="true" />
+</head>
+<body class="m-0 p-0 font-outfit bg-content-bg overflow-x-hidden">
+    @{
+        var userRole = Context.Session.GetString("Role");
+        var fullName = Context.Session.GetString("FullName") ?? "User";
+        var position = Context.Session.GetString("Position") ?? userRole ?? "Staff";
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        // Logic based on requirements
+        bool isSuperAdmin = userRole == "SuperAdmin";
+        bool isAdmin = userRole == "Admin";
+        bool isManager = userRole == "Manager";
+        bool isEmployee = userRole == "Employee";
+
+        // Groups Visibility
+        // HR: Admin, Manager, Employee, SuperAdmin
+        bool showHR = isSuperAdmin || isAdmin || isManager || isEmployee;
+        
+        // Inventory: Admin, Manager, SuperAdmin
+        bool showInventory = isSuperAdmin || isAdmin || isManager;
+        
+        // Requests: Admin, Manager, Employee, SuperAdmin
+        bool showRequests = isSuperAdmin || isAdmin || isManager || isEmployee;
+        
+        // Notifications: Admin, Manager, Employee, SuperAdmin
+        bool showNotifications = isSuperAdmin || isAdmin || isManager || isEmployee;
+        
+        // Settings: SuperAdmin, Admin
+        bool showSettings = isSuperAdmin || isAdmin;
+
+        // Specific Item Visibility
+        // Employee item in HR: Admin, SuperAdmin
+        bool showEmployeeItem = isSuperAdmin || isAdmin;
+        
+        // Attendance item in HR: Admin, Manager, SuperAdmin
+        bool showAttendanceItem = isSuperAdmin || isAdmin || isManager;
+        
+        // Payroll item: Admin, Manager, SuperAdmin
+        bool showPayrollItem = isSuperAdmin || isAdmin || isManager;
+        
+        // Schedule item: Admin, Manager, Employee, SuperAdmin
+        bool showScheduleItem = isSuperAdmin || isAdmin || isManager || isEmployee;
+
+        // Supplier item: Admin, SuperAdmin
+        bool showSupplierItem = isSuperAdmin || isAdmin;
+
+        // Inventory Items: Admin, Manager, SuperAdmin
+        bool showInventoryItem = isSuperAdmin || isAdmin || isManager;
+
+        // User Management: Admin, SuperAdmin
+        bool showUserManagement = isSuperAdmin || isAdmin;
+        
+        // Store Management: SuperAdmin, Admin
+        bool showStoreManagement = isSuperAdmin || isAdmin;
+        
+        // User Logs: Admin, SuperAdmin
+        bool showUserLogs = isSuperAdmin || isAdmin;
+
+        // Sales Management: Admin, SuperAdmin
+        bool showSalesManagement = isSuperAdmin || isAdmin;
+    }
+
+    <div class="flex min-h-screen">
+
+        <!-- ============ SIDEBAR ============ -->
+        <nav id="sidebar"
+             class="w-[250px] min-h-screen bg-sidebar fixed top-0 left-0 bottom-0 z-[1050]
+                    flex flex-col transition-transform duration-300 ease-in-out
+                    overflow-y-auto overflow-x-hidden
+                    -translate-x-full md:translate-x-0">
+
+            <!-- Brand -->
+            <div class="px-6 pt-6 pb-5 border-b border-white/[0.08]">
+                <span class="text-xl font-extrabold text-white tracking-widest uppercase italic">
+                    URBANGRIND
+                </span>
+            </div>
+
+            <!-- Nav Items -->
+            <ul class="list-none p-0 m-0 py-3 flex-1" style="padding-left:0;">
+
+                <!-- Dashboard -->
+                @{
+                    var isDashboard = currentAction == "Index" || 
+                                      currentAction == "Dashboard" ||
+                                      currentAction == "EmployeeDashboard";
+                }
+                <li class="mx-2.5 my-0.5 rounded-lg @(isDashboard ? "bg-sidebar-active" : "") relative" id="nav-dashboard">
+                    @if (isDashboard)
+                    {
+                        <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        <a asp-controller="Dashboard" asp-action="@(isEmployee ? "EmployeeDashboard" : "Index")"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline text-sm font-semibold rounded-lg transition-all duration-200"
+                           style="color: #ffffff;">
+                            <i class="bi bi-grid-3x3-gap-fill text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Dashboard" asp-action="@(isEmployee ? "EmployeeDashboard" : "Index")"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline text-sm font-medium rounded-lg transition-all duration-200"
+                           style="color: #c8cdc4;"
+                           onmouseover="this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';"
+                           onmouseout="this.style.backgroundColor=''; this.style.color='#c8cdc4';">
+                            <i class="bi bi-grid-3x3-gap-fill text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    }
+                </li>
+
+                <!-- HR (dropdown) -->
+                @if (showHR)
+                {
+                    var isPayrollHome = currentController == "Home" && currentAction == "Payroll";
+                    var isHRPage = currentController == "Employee" || currentController == "Attendance" || currentController == "Payroll" || currentController == "Schedule" || isPayrollHome;
+                    
+                    <li class="mx-2.5 my-0.5 rounded-lg @(isHRPage ? "bg-sidebar-active" : "") relative" id="nav-hr">
+                        @if (isHRPage)
+                        {
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        }
+                        
+                        <a href="#" data-submenu-toggle="hrSubmenu"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline text-sm @(isHRPage ? "font-semibold" : "font-medium") rounded-lg transition-all duration-200"
+                           style="color: @(isHRPage ? "#ffffff" : "#c8cdc4");"
+                           @(isHRPage ? "" : "onmouseover=\"this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';\" onmouseout=\"this.style.backgroundColor=''; this.style.color='#c8cdc4';\"")>
+                            <i class="bi bi-people text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>HR</span>
+                            <i class="bi bi-chevron-down ml-auto text-[0.65rem] opacity-60 chevron-icon"></i>
+                        </a>
+                        
+                        <ul class="submenu list-none m-0 pb-1" style="padding-left:0; @(isHRPage ? "display:block;" : "")" id="hrSubmenu">
+                            @if (showEmployeeItem)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "Employee")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentController == "Employee" ? "#ffffff" : "#c8cdc4"); opacity:@(currentController == "Employee" ? "1" : "0.85"); background-color:@(currentController == "Employee" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentController == "Employee" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-person-lines-fill text-sm flex-shrink-0"></i>
+                                        Employees
+                                    </a>
+                                </li>
+                            }
+                            @if (showAttendanceItem)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "Attendance")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentController == "Attendance" ? "#ffffff" : "#c8cdc4"); opacity:@(currentController == "Attendance" ? "1" : "0.85"); background-color:@(currentController == "Attendance" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentController == "Attendance" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-calendar-check text-sm flex-shrink-0"></i>
+                                        Attendance
+                                    </a>
+                                </li>
+                            }
+                            @if (showPayrollItem)
+                            {
+                                var isPayrollActive = currentController == "Payroll" || (currentController == "Home" && currentAction == "Payroll");
+                                <li>
+                                    <a href="@Url.Action("Payroll", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(isPayrollActive ? "#ffffff" : "#c8cdc4"); opacity:@(isPayrollActive ? "1" : "0.85"); background-color:@(isPayrollActive ? "rgba(255,255,255,0.12)" : "");"
+                                       @(isPayrollActive ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-cash-stack text-sm flex-shrink-0"></i>
+                                        Payroll
+                                    </a>
+                                </li>
+                            }
+                            @if (showScheduleItem)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "Schedule")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentController == "Schedule" ? "#ffffff" : "#c8cdc4"); opacity:@(currentController == "Schedule" ? "1" : "0.85"); background-color:@(currentController == "Schedule" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentController == "Schedule" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-calendar3 text-sm flex-shrink-0"></i>
+                                        Schedule
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                <!-- Inventory (dropdown) -->
+                @if (showInventory)
+                {
+                    var isInventoryPage = currentController == "Inventory" && (currentAction == "Supplier" || currentAction == "InventoryItems");
+                    
+                    <li class="mx-2.5 my-0.5 rounded-lg @(isInventoryPage ? "bg-sidebar-active" : "") relative" id="nav-inventory">
+                         @if (isInventoryPage)
+                        {
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        }
+                        
+                        <a href="#" data-submenu-toggle="inventorySubmenu"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline text-sm @(isInventoryPage ? "font-semibold" : "font-medium") rounded-lg transition-all duration-200"
+                           style="color: @(isInventoryPage ? "#ffffff" : "#c8cdc4");"
+                           @(isInventoryPage ? "" : "onmouseover=\"this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';\" onmouseout=\"this.style.backgroundColor=''; this.style.color='#c8cdc4';\"")>
+                            <i class="bi bi-box-seam text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Inventory</span>
+                            <i class="bi bi-chevron-down ml-auto text-[0.65rem] opacity-60 chevron-icon"></i>
+                        </a>
+
+                        <ul class="submenu list-none m-0 pb-1" style="padding-left:0; @(isInventoryPage ? "display:block;" : "")" id="inventorySubmenu">
+                            @if (showSupplierItem)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Supplier", "Inventory")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentAction == "Supplier" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "Supplier" ? "1" : "0.85"); background-color:@(currentAction == "Supplier" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "Supplier" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-truck text-sm flex-shrink-0"></i>
+                                        Suppliers
+                                    </a>
+                                </li>
+                            }
+                            @if (showInventoryItem)
+                            {
+                                <li>
+                                    <a href="@Url.Action("InventoryItems", "Inventory")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentAction == "InventoryItems" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "InventoryItems" ? "1" : "0.85"); background-color:@(currentAction == "InventoryItems" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "InventoryItems" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-box text-sm flex-shrink-0"></i>
+                                        Inventory Items
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                <!-- Requests -->
+                @if (showRequests)
+                {
+                    var isRequests = currentAction == "Index" && currentController == "Requests";
+                    
+                    <li class="mx-2.5 my-0.5 rounded-lg @(isRequests ? "bg-sidebar-active" : "") relative" id="nav-requests">
+                         @if (isRequests)
+                        {
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        }
+                        <a href="@Url.Action("Index", "Requests")"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline
+                                  text-sm font-@(isRequests ? "semibold" : "medium") rounded-lg transition-all duration-200"
+                           style="color: @(isRequests ? "#ffffff" : "#c8cdc4");"
+                           @(isRequests ? "" : "onmouseover=\"this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';\" onmouseout=\"this.style.backgroundColor=''; this.style.color='#c8cdc4';\"")>
+                            <i class="bi bi-clipboard-check text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Requests</span>
+                        </a>
+                    </li>
+                }
+
+                <!-- Notifications -->
+                @if (showNotifications)
+                {
+                    var isNotifications = (currentController == "Notifications") || (currentController == "Home" && currentAction == "Notifications");
+                    
+                    <li class="mx-2.5 my-0.5 rounded-lg @(isNotifications ? "bg-sidebar-active" : "") relative" id="nav-notifications">
+                        @if (isNotifications)
+                        {
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        }
+                        <a href="@Url.Action("Notifications", "Home")"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline
+                                  text-sm font-@(isNotifications ? "semibold" : "medium") rounded-lg transition-all duration-200"
+                           style="color: @(isNotifications ? "#ffffff" : "#c8cdc4");"
+                           @(isNotifications ? "" : "onmouseover=\"this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';\" onmouseout=\"this.style.backgroundColor=''; this.style.color='#c8cdc4';\"")>
+                            <i class="bi bi-bell text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Notifications</span>
+                        </a>
+                    </li>
+                }
+
+                <!-- Settings (dropdown) -->
+                @if (showSettings)
+                {
+                    var isUserManagement = currentController == "UserManagement" || (currentController == "Home" && currentAction == "UserManagement");
+                    var isStoreManagement = currentController == "StoreManagement";
+                    var isUserLogs = currentController == "UserLogs";
+                    var isSalesManagement = currentController == "SalesManagement";
+                    var isSettingsPage = isUserManagement || isStoreManagement || isUserLogs || isSalesManagement;
+                    
+                    <li class="mx-2.5 my-0.5 rounded-lg @(isSettingsPage ? "bg-sidebar-active" : "") relative" id="nav-settings">
+                        @if (isSettingsPage)
+                        {
+                             <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[60%] bg-white rounded-r"></div>
+                        }
+                        <a href="#" data-submenu-toggle="settingsSubmenu"
+                           class="flex items-center gap-3.5 px-4 py-2.5 no-underline
+                                  text-sm font-@(isSettingsPage ? "semibold" : "medium") rounded-lg transition-all duration-200"
+                           style="color: @(isSettingsPage ? "#ffffff" : "#c8cdc4");"
+                           @(isSettingsPage ? "" : "onmouseover=\"this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.color='#ffffff';\" onmouseout=\"this.style.backgroundColor=''; this.style.color='#c8cdc4';\"")>
+                            <i class="bi bi-gear text-lg flex-shrink-0" style="width:22px; text-align:center;"></i>
+                            <span>Settings</span>
+                            <i class="bi bi-chevron-down ml-auto text-[0.65rem] opacity-60 chevron-icon"></i>
+                        </a>
+                        <ul class="submenu list-none m-0 pb-1" style="padding-left:0; @(isSettingsPage ? "display:block;" : "")" id="settingsSubmenu">
+                            @if (showUserManagement)
+                            {
+                                <li>
+                                    <a href="@Url.Action("UserManagement", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                                      text-[0.85rem] rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(isUserManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isUserManagement ? "1" : "0.85"); background-color:@(isUserManagement ? "rgba(255,255,255,0.12)" : "");"
+                                       @(isUserManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-person-gear text-sm flex-shrink-0"></i>
+                                        User Management
+                                    </a>
+                                </li>
+                            }
+                            @if (showStoreManagement)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "StoreManagement")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                                      text-[0.85rem] rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(isStoreManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isStoreManagement ? "1" : "0.85"); background-color:@(isStoreManagement ? "rgba(255,255,255,0.12)" : "");"
+                                       @(isStoreManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-shop text-sm flex-shrink-0"></i>
+                                        Store Management
+                                    </a>
+                                </li>
+                            }
+                            @if (showUserLogs)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "UserLogs")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                                      text-[0.85rem] rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(isUserLogs ? "#ffffff" : "#c8cdc4"); opacity:@(isUserLogs ? "1" : "0.85"); background-color:@(isUserLogs ? "rgba(255,255,255,0.12)" : "");"
+                                       @(isUserLogs ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-journal-text text-sm flex-shrink-0"></i>
+                                        User Logs
+                                    </a>
+                                </li>
+                            }
+
+                            @if (showSalesManagement)
+                            {
+                                <li>
+                                    <a href="@Url.Action("SalesManagement", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                                      text-[0.85rem] rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(isSalesManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isSalesManagement ? "1" : "0.85"); background-color:@(isSalesManagement ? "rgba(255,255,255,0.12)" : "");"
+                                       @(isSalesManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                        <i class="bi bi-graph-up-arrow text-sm flex-shrink-0"></i>
+                                        Sales Management
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+            </ul>
+        </nav>
+
+        <!-- ============ MAIN CONTENT ============ -->
+        <div class="flex-1 md:ml-[250px] min-h-screen flex flex-col">
+            <!-- Top Bar -->
+            <header class="min-h-[60px] bg-white border-b border-gray-200 flex items-center justify-between px-3 sm:px-6
+                           sticky top-0 z-[1000] shadow-sm">
+                <!-- Left: Mobile Toggle & Page Title -->
+                <div class="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
+                    <button id="sidebarToggle" type="button"
+                            class="md:hidden bg-transparent border-none text-2xl text-gray-700
+                                   cursor-pointer p-2 rounded-md hover:bg-gray-100 transition-colors duration-200 flex-shrink-0">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="flex flex-col">
+                        <h1 class="text-sm sm:text-base font-bold text-gray-800 m-0 truncate">@fullName</h1>
+                        <span class="text-[0.7rem] sm:text-[0.75rem] text-gray-500 font-medium leading-none">@position</span>
+                    </div>
+                </div>
+
+                <!-- Right: Actions -->
+                <div class="flex items-center gap-2 sm:gap-4 md:gap-6 flex-shrink-0">
+                    <!-- Stores Dropdown -->
+                    @if (isSuperAdmin || isAdmin)
+                    {
+                        <div class="relative hidden sm:block">
+                            <button class="flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-md text-sm text-gray-700 hover:bg-gray-50 bg-white transition-colors">
+                                <span class="hidden md:inline">All Stores</span>
+                                <span class="md:hidden">Stores</span>
+                                <i class="bi bi-chevron-down text-xs opacity-60"></i>
+                            </button>
+                        </div>
+                    }
+
+                    <!-- Notification -->
+                    <div class="relative cursor-pointer text-gray-500 hover:text-gray-800 transition-colors p-2" id="notificationBell">
+                        <i class="bi bi-bell text-lg sm:text-xl"></i>
+                        <span id="notifBadge" class="hidden absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                        
+                        <!-- Notification Dropdown -->
+                        <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-gray-100 z-[2000] overflow-hidden">
+                            <div class="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-800 uppercase tracking-wider">Unread Notifications</span>
+                                <a href="@Url.Action("Notifications", "Home")" class="text-[0.65rem] text-[#3D4637] font-bold hover:underline">View All</a>
+                            </div>
+                            <div id="notifList" class="max-h-[300px] overflow-y-auto divide-y divide-gray-50">
+                                <!-- Items will be injected here -->
+                                <div class="p-4 text-center text-gray-400 text-xs italic">No new notifications</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Profile -->
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-200 flex items-center justify-center
+                                cursor-pointer hover:bg-gray-300 text-gray-600 transition-colors duration-200"
+                         data-bs-toggle="modal" data-bs-target="#userProfileModal">
+                        <i class="bi bi-person text-base sm:text-lg"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Global Notification View Modal -->
+            <div id="globalNotifModal" class="hidden fixed inset-0 bg-black/50 z-[3000] flex items-center justify-center backdrop-blur-sm p-4">
+                <div class="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+                    <div class="bg-[#3D4637] p-4 text-white flex justify-between items-center">
+                        <h3 class="font-bold uppercase tracking-wider text-sm" id="global_notif_type">Notification</h3>
+                        <button onclick="$('#globalNotifModal').addClass('hidden')" class="hover:text-gray-300 text-white bg-transparent border-0 cursor-pointer"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-lg font-bold text-gray-800 mb-2" id="global_notif_title"></h4>
+                        <div id="global_notif_message" class="text-gray-600 text-sm leading-relaxed mb-6 whitespace-pre-wrap"></div>
+                        <div class="flex justify-end">
+                            <button onclick="$('#globalNotifModal').addClass('hidden')" class="px-6 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] transition-colors border-0 cursor-pointer">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <main class="p-3 sm:p-4 md:p-6 flex-1" role="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/45 z-[1040] backdrop-blur-sm"></div>
+
+    <!-- User Profile Modal -->
+    <div class="modal fade" id="userProfileModal" tabindex="-1" aria-labelledby="userProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title font-bold text-gray-800" id="userProfileModalLabel">User Information</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="flex flex-col items-center mb-6">
+                        <div class="w-20 h-20 rounded-full bg-sidebar flex items-center justify-center text-white text-3xl font-bold mb-3 shadow-md">
+                            @(fullName.Length > 0 ? fullName[0].ToString() : "U")
+                        </div>
+                        <h4 class="font-bold text-xl text-gray-900 mb-1">@fullName</h4>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full uppercase tracking-wider">@position</span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Username</label>
+                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("Username")" readonly>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Role</label>
+                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@userRole" readonly>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Email Address</label>
+                            <input type="email" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("Email")" readonly>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Contact Number</label>
+                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("ContactNumber")" readonly>
+                            </div>
+                            @if (Context.Session.GetString("EmployeeID") != null)
+                            {
+                                <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                    <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Employee ID</label>
+                                    <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="#@Context.Session.GetString("EmployeeID")" readonly>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Address</label>
+                            <textarea class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0 resize-none" rows="2" readonly>@Context.Session.GetString("Address")</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                    <a href="@Url.Action("Logout", "Account")" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors duration-200 border-0 shadow-sm text-center no-underline flex items-center justify-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i>
+                        LOGOUT
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            // Sidebar Submenu Toggle using jQuery slideToggle
+            // This is more robust than CSS height transitions for dynamic content
+            $('#sidebar').on('click', '[data-submenu-toggle]', function(e) {
+                e.preventDefault();
+                
+                var targetId = $(this).attr('data-submenu-toggle');
+                var $targetMenu = $('#' + targetId);
+                var $chevron = $(this).find('.chevron-icon');
+                
+                // If the clicked menu is NOT visible, open it
+                if (!$targetMenu.is(':visible')) {
+                    // Close all other submenus first
+                    $('.submenu').not($targetMenu).slideUp(200);
+                    // Reset all other chevrons
+                    $('[data-submenu-toggle]').not(this).find('.chevron-icon').removeClass('rotated');
+                    
+                    // Open the target menu
+                    $targetMenu.slideDown(200);
+                    $chevron.addClass('rotated');
+                } else {
+                    // If it IS visible, close it
+                    $targetMenu.slideUp(200);
+                    $chevron.removeClass('rotated');
+                }
+            });
+
+            // Mobile Sidebar Toggle
+            $('#sidebarToggle').on('click', function() {
+                $('#sidebar').toggleClass('-translate-x-full translate-x-0');
+                $('#sidebarOverlay').toggleClass('hidden');
+            });
+
+            $('#sidebarOverlay').on('click', function() {
+                $('#sidebar').addClass('-translate-x-full').removeClass('translate-x-0');
+                $(this).addClass('hidden');
+            });
+
+            // Notification Tooltip/Dropdown Toggle
+            $('#notificationBell').on('click', function(e) {
+                e.stopPropagation();
+                $('#notifDropdown').toggleClass('hidden');
+                if(!$('#notifDropdown').hasClass('hidden')) {
+                    fetchNotifications();
+                }
+            });
+
+            $(document).on('click', function() {
+                $('#notifDropdown').addClass('hidden');
+            });
+
+            $('#notifDropdown').on('click', function(e) {
+                e.stopPropagation();
+            });
+
+            function fetchNotifications() {
+                $.get('/Home/GetUnreadNotifications', function(data) {
+                    const badge = $('#notifBadge');
+                    const list = $('#notifList');
+                    
+                    if (data.count > 0) {
+                        badge.removeClass('hidden');
+                        list.empty();
+                        data.items.forEach(item => {
+                            // Escape single quotes for JS call
+                            const safeTitle = item.title.replace(/'/g, "\\'");
+                            const safeMsg = item.message.replace(/'/g, "\\'").replace(/\n/g, "\\n");
+                            
+                            list.append(`
+                                <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors border-l-2 border-transparent hover:border-[#3D4637]" 
+                                     onclick="showGlobalNotif('${item.id}', '${safeTitle}', '${safeMsg}', '${item.type}')">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="text-[0.65rem] font-bold text-[#3D4637] uppercase">${item.type}</span>
+                                        <span class="text-[0.65rem] text-gray-400">${item.time}</span>
+                                    </div>
+                                    <div class="text-xs font-bold text-gray-800 mb-1">${item.title}</div>
+                                    <div class="text-[0.65rem] text-gray-500 line-clamp-1">${item.message}</div>
+                                </div>
+                            `);
+                        });
+                    } else {
+                        badge.addClass('hidden');
+                        list.html('<div class="p-4 text-center text-gray-400 text-xs italic">No new notifications</div>');
+                    }
+                });
+            }
+
+            window.showGlobalNotif = function(id, title, message, type) {
+                $('#global_notif_title').text(title);
+                $('#global_notif_message').text(message);
+                $('#global_notif_type').text(type);
+                $('#globalNotifModal').removeClass('hidden');
+                $('#notifDropdown').addClass('hidden');
+
+                // Mark as read
+                $.post(`/Home/MarkAsRead/${id}`);
+            };
+
+            // Initial and periodic fetch
+            fetchNotifications();
+            setInterval(fetchNotifications, 60000); // Every 1 minute
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,390 @@
+@{
+    ViewData["Title"] = "Attendance";
+}
+
+<div class="flex flex-col gap-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+             <button class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm w-full sm:w-auto">
+                <i class="bi bi-download"></i>
+                <span>Export CSV</span>
+            </button>
+            <button class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm w-full sm:w-auto">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <span>Export PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col gap-4">
+        <!-- Date Range -->
+         <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-gray-600">
+            <span class="font-medium whitespace-nowrap">Date Range:</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <input type="date" value="2023-10-01" class="flex-1 min-w-[140px] pl-3 pr-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#3D4637]">
+                <span class="px-1">-</span>
+                <input type="date" value="2023-10-07" class="flex-1 min-w-[140px] pl-3 pr-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#3D4637]">
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="relative w-full">
+            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="text" placeholder="Search employee..." 
+                   class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637] text-gray-700 placeholder:text-gray-400">
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full">
+            <select class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
+                <option>All Branches</option>
+                <option>Matina</option>
+                <option>Toril</option>
+                <option>Bajada</option>
+            </select>
+            <select class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
+                <option>All Status</option>
+                <option>Present</option>
+                <option>Late</option>
+                <option>Absent</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto -webkit-overflow-scrolling-touch">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        <th class="px-6 py-4">Employee</th>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Check In</th>
+                        <th class="px-6 py-4">Check Out</th>
+                        <th class="px-6 py-4">Hours Worked</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <!-- Row 1 -->
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-xs">
+                                    SM
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">Santos, Maria</p>
+                                    <p class="text-xs text-gray-500">Matina Branch</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">07:55 AM</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:02 PM</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.1 hrs</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Present
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
+                        </td>
+                    </tr>
+
+                    <!-- Row 2 -->
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
+                                    RJ
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">Reyes, John</p>
+                                    <p class="text-xs text-gray-500">Toril Branch</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">08:32 AM</td>
+                         <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:30 PM</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.0 hrs</td>
+                        <td class="px-6 py-4">
+                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                Late (32m)
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
+                        </td>
+                    </tr>
+
+                    <!-- Row 3 -->
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">
+                                    GA
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">Garcia, Ana</p>
+                                    <p class="text-xs text-gray-500">Matina Branch</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">07:58 AM</td>
+                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Active</td>
+                        <td class="px-6 py-4">
+                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Present
+                            </span>
+                        </td>
+                         <td class="px-6 py-4 text-right">
+                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
+                        </td>
+                    </tr>
+
+                    <!-- Row 4 -->
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs">
+                                    LD
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">Lim, David</p>
+                                    <p class="text-xs text-gray-500">Bajada Branch</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
+                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
+                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">0 hrs</td>
+                        <td class="px-6 py-4">
+                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                Absent
+                            </span>
+                        </td>
+                         <td class="px-6 py-4 text-right">
+                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
+                        </td>
+                    </tr>
+                    
+                      <!-- Row 5 -->
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">
+                                    TE
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">Tan, Elena</p>
+                                    <p class="text-xs text-gray-500">Toril Branch</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 06, 2023</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">08:00 AM</td>
+                         <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:00 PM</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.0 hrs</td>
+                        <td class="px-6 py-4">
+                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Present
+                            </span>
+                        </td>
+                         <td class="px-6 py-4 text-right">
+                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile Card View -->
+        <div class="md:hidden space-y-4">
+            <!-- Card 1 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-xs">SM</div>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">Santos, Maria</p>
+                            <p class="text-xs text-gray-500">Matina Branch</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Date</span>
+                        <span class="font-medium">Oct 07, 2023</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Hours</span>
+                        <span class="font-medium">8.1 hrs</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check In</span>
+                        <span class="font-semibold text-gray-800">07:55 AM</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check Out</span>
+                        <span class="font-semibold text-gray-800">05:02 PM</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">RJ</div>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">Reyes, John</p>
+                            <p class="text-xs text-gray-500">Toril Branch</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Late (32m)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Date</span>
+                        <span class="font-medium">Oct 07, 2023</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Hours</span>
+                        <span class="font-medium">8.0 hrs</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check In</span>
+                        <span class="font-semibold text-gray-800">08:32 AM</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check Out</span>
+                        <span class="font-semibold text-gray-800">05:30 PM</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">GA</div>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">Garcia, Ana</p>
+                            <p class="text-xs text-gray-500">Matina Branch</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Date</span>
+                        <span class="font-medium">Oct 07, 2023</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Hours</span>
+                        <span class="font-medium">Active</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check In</span>
+                        <span class="font-semibold text-gray-800">07:58 AM</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check Out</span>
+                        <span class="text-gray-400">--:--</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs">LD</div>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">Lim, David</p>
+                            <p class="text-xs text-gray-500">Bajada Branch</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Absent</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Date</span>
+                        <span class="font-medium">Oct 07, 2023</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Hours</span>
+                        <span class="font-medium">0 hrs</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check In</span>
+                        <span class="text-gray-400">--:--</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check Out</span>
+                        <span class="text-gray-400">--:--</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
+                </div>
+            </div>
+            
+             <!-- Card 5 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">TE</div>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">Tan, Elena</p>
+                            <p class="text-xs text-gray-500">Toril Branch</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 block">Date</span>
+                        <span class="font-medium">Oct 06, 2023</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Hours</span>
+                        <span class="font-medium">8.0 hrs</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check In</span>
+                        <span class="font-semibold text-gray-800">08:00 AM</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">Check Out</span>
+                        <span class="font-semibold text-gray-800">05:00 PM</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
+                </div>
+            </div>
+
+        </div>
+</div>
