@@ -1,7 +1,5 @@
 --- CHECK CONSTRAINTS ---
-Name: CK_SystemUser_Role, Definition: ([Role]='Staff' OR [Role]='Manager' OR [Role]='Admin' OR [Role]='SuperAdmin')
-Name: CK__SystemUse__Statu__7FEAFD3E, Definition: ([Status]='Inactive' OR [Status]='Active')
 
 --- SYSTEM USERS (Existing Roles) ---
-Roles in DB: Admin, Manager, Staff, SuperAdmin
+Roles in DB: SuperAdmin
 Sample User: SuperAdmin, Role: SuperAdmin, Status: Active

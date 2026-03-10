@@ -3,9 +3,11 @@ using IT_15_UrbanGrind.Data;
 using IT_15_UrbanGrind.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace IT_15_UrbanGrind.Controllers
 {
+    [Authorize]
     public class InventoryController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -15,7 +17,6 @@ namespace IT_15_UrbanGrind.Controllers
             _context = context;
         }
 
-        // Check access based on roles
         private IActionResult? CheckAccess(params string[] allowedRoles)
         {
             var role = HttpContext.Session.GetString("Role");
@@ -24,25 +25,21 @@ namespace IT_15_UrbanGrind.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            // If no specific roles are required, just being logged in is enough
             if (allowedRoles.Length == 0)
             {
                 return null;
             }
 
-            // SuperAdmin has access to everything
             if (role == "SuperAdmin")
             {
                 return null;
             }
 
-            // Check if user has one of the allowed roles
             if (allowedRoles.Any(r => r.Equals(role, StringComparison.OrdinalIgnoreCase)))
             {
                 return null;
             }
 
-            // Access denied handling
             if (role == "Employee")
             {
                 return RedirectToAction("EmployeeDashboard", "Dashboard");
@@ -53,7 +50,7 @@ namespace IT_15_UrbanGrind.Controllers
 
         public IActionResult Supplier(string? searchTerm, string? statusFilter)
         {
-            // Admin only
+
             var check = CheckAccess("Admin");
             if (check != null) return check;
 
@@ -107,6 +104,20 @@ namespace IT_15_UrbanGrind.Controllers
                 supplier.Status = "Active";
                 _context.Suppliers.Add(supplier);
                 _context.SaveChanges();
+
+                var currentUserId = HttpContext.Session.GetInt32("UserID");
+                if (currentUserId.HasValue)
+                {
+                    _context.UserLogs.Add(new UserLog
+                    {
+                        UserID = currentUserId.Value,
+                        Action = "Add Supplier",
+                        Details = $"Added new supplier: {supplier.FirstName} {supplier.LastName}",
+                        IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                    });
+                    _context.SaveChanges();
+                }
+
                 TempData["Success"] = "Supplier added successfully!";
             }
             else
@@ -141,6 +152,20 @@ namespace IT_15_UrbanGrind.Controllers
             existingSupplier.UpdatedAt = DateTime.Now;
 
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Update Supplier",
+                    Details = $"Updated supplier ID: {existingSupplier.SupplierID}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Supplier updated successfully!";
 
             return RedirectToAction("Supplier");
@@ -162,6 +187,20 @@ namespace IT_15_UrbanGrind.Controllers
             supplier.Status = "Inactive";
             supplier.UpdatedAt = DateTime.Now;
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Archive Supplier",
+                    Details = $"Archived supplier ID: {supplier.SupplierID}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Supplier archived successfully!";
 
             return RedirectToAction("Supplier");
@@ -183,6 +222,20 @@ namespace IT_15_UrbanGrind.Controllers
             supplier.Status = "Active";
             supplier.UpdatedAt = DateTime.Now;
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Restore Supplier",
+                    Details = $"Restored supplier ID: {supplier.SupplierID}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Supplier restored successfully!";
 
             return RedirectToAction("Supplier");
@@ -190,7 +243,7 @@ namespace IT_15_UrbanGrind.Controllers
 
         public IActionResult InventoryItems(string? searchTerm, string? categoryFilter, string? statusFilter)
         {
-            // Admin, Manager
+
             var check = CheckAccess("Admin", "Manager");
             if (check != null) return check;
 
@@ -214,7 +267,6 @@ namespace IT_15_UrbanGrind.Controllers
 
             var items = query.OrderByDescending(i => i.ItemID).ToList();
 
-            // Calculate live quantity from latest record in InventoryQuantity table for each item
             foreach (var item in items)
             {
                 var latestStock = _context.InventoryQuantities
@@ -257,6 +309,20 @@ namespace IT_15_UrbanGrind.Controllers
                 item.ItemAmount = item.UnitPrice * item.InitialQuantity;
                 _context.Items.Add(item);
                 _context.SaveChanges();
+
+                var currentUserId = HttpContext.Session.GetInt32("UserID");
+                if (currentUserId.HasValue)
+                {
+                    _context.UserLogs.Add(new UserLog
+                    {
+                        UserID = currentUserId.Value,
+                        Action = "Add Item",
+                        Details = $"Added new item: {item.ItemName}",
+                        IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                    });
+                    _context.SaveChanges();
+                }
+
                 TempData["Success"] = "Item created successfully!";
             }
             else
@@ -294,6 +360,20 @@ namespace IT_15_UrbanGrind.Controllers
             existingItem.UpdatedAt = DateTime.Now;
 
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Update Item",
+                    Details = $"Updated item: {existingItem.ItemName}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Item updated successfully!";
 
             return RedirectToAction("InventoryItems");
@@ -315,6 +395,20 @@ namespace IT_15_UrbanGrind.Controllers
             item.Status = "Inactive";
             item.UpdatedAt = DateTime.Now;
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Archive Item",
+                    Details = $"Archived item ID: {item.ItemID}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Item archived successfully!";
 
             return RedirectToAction("InventoryItems");
@@ -336,6 +430,20 @@ namespace IT_15_UrbanGrind.Controllers
             item.Status = "Active";
             item.UpdatedAt = DateTime.Now;
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Restore Item",
+                    Details = $"Restored item ID: {item.ItemID}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Item restored successfully!";
 
             return RedirectToAction("InventoryItems");
@@ -346,7 +454,6 @@ namespace IT_15_UrbanGrind.Controllers
             var check = CheckAccess("Admin", "Manager");
             if (check != null) return check;
 
-            // Get EmployeeID from session
             var employeeIdStr = HttpContext.Session.GetString("EmployeeID");
             if (string.IsNullOrEmpty(employeeIdStr))
             {
@@ -379,23 +486,34 @@ namespace IT_15_UrbanGrind.Controllers
                     return RedirectToAction("InventoryItems");
                 }
 
-                // Logic: Calculate the NEW TOTAL instead of storing the ADDITION
                 decimal inputToAdd = (decimal)stock.Quantity;
                 decimal newTotal = item.InitialQuantity + inputToAdd;
 
-                // Update the stock record to be the NEW TOTAL (Snapshot)
                 stock.Quantity = (int)newTotal; 
                 stock.CreatedAt = DateTime.Now;
                 stock.Status = "Available";
                 
                 _context.InventoryQuantities.Add(stock);
 
-                // Update the Items table
                 item.InitialQuantity = newTotal;
                 item.ItemAmount = item.UnitPrice * item.InitialQuantity;
                 item.UpdatedAt = DateTime.Now;
 
                 _context.SaveChanges();
+
+                var currentUserId = HttpContext.Session.GetInt32("UserID");
+                if (currentUserId.HasValue)
+                {
+                    _context.UserLogs.Add(new UserLog
+                    {
+                        UserID = currentUserId.Value,
+                        Action = "Add Stock",
+                        Details = $"Added stock for item ID {item.ItemID}, Quantity added: {inputToAdd}",
+                        IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                    });
+                    _context.SaveChanges();
+                }
+
                 TempData["Success"] = "Stock added successfully!";
             }
             else
@@ -420,7 +538,6 @@ namespace IT_15_UrbanGrind.Controllers
                 return RedirectToAction("InventoryItems");
             }
 
-            // 1. Check for negative value input or zero
             if (AdjustmentQuantity <= 0)
             {
                 TempData["Error"] = "Deduction amount must be a positive number. Negative values or zero are not allowed.";
@@ -434,14 +551,12 @@ namespace IT_15_UrbanGrind.Controllers
                 return RedirectToAction("InventoryItems");
             }
 
-            // 2. Check if user input is greater than the stored value on the database
             if (item.InitialQuantity < AdjustmentQuantity)
             {
                 TempData["Error"] = $"Error: User input ({AdjustmentQuantity}) is greater than current stock balance ({item.InitialQuantity}). Deduction failed.";
                 return RedirectToAction("InventoryItems");
             }
 
-            // Logic: Minus the data on database (1000) - user input (400) = Result (600)
             decimal newTotal = item.InitialQuantity - AdjustmentQuantity;
 
             var stockAdjustment = new InventoryQuantity
@@ -457,12 +572,25 @@ namespace IT_15_UrbanGrind.Controllers
 
             _context.InventoryQuantities.Add(stockAdjustment);
 
-            // Update Items Table with the new total
             item.InitialQuantity = newTotal;
             item.ItemAmount = item.UnitPrice * item.InitialQuantity;
             item.UpdatedAt = DateTime.Now;
 
             _context.SaveChanges();
+
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            if (currentUserId.HasValue)
+            {
+                _context.UserLogs.Add(new UserLog
+                {
+                    UserID = currentUserId.Value,
+                    Action = "Adjust Stock",
+                    Details = $"Adjusted stock for item ID {item.ItemID}, Deduction: {AdjustmentQuantity}",
+                    IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
+                });
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Inventory checked and updated successfully!";
 
             return RedirectToAction("InventoryItems");

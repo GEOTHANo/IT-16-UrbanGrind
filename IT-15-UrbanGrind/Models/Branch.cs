@@ -9,18 +9,24 @@ namespace IT_15_UrbanGrind.Models
         [Key]
         public int BranchID { get; set; }
 
-        // Foreign key referencing Employee managing the branch
         public int? Manager { get; set; }
 
         [ForeignKey("Manager")]
-        public virtual Employee? ManagerNavigation { get; set; }
+        public virtual SystemUser? ManagerNavigation { get; set; }
 
         [Required]
         [StringLength(50)]
         public string BranchName { get; set; } = string.Empty;
 
-        [StringLength(50)]
+        [StringLength(255)]
         public string? Address { get; set; }
+
+        // Coordinates from geocoding for weather integration
+        [Column(TypeName = "decimal(10, 8)")]
+        public decimal? Latitude { get; set; }
+
+        [Column(TypeName = "decimal(11, 8)")]
+        public decimal? Longitude { get; set; }
 
         public DateTime? CreatedAt { get; set; }
 

@@ -1,8 +1,21 @@
 @{
     ViewData["Title"] = "Employee Dashboard";
+    var schedules = ViewBag.Schedules as List<IT_15_UrbanGrind.Models.Schedule> ?? new List<IT_15_UrbanGrind.Models.Schedule>();
+
+    // Calculate week start if not provided
+    DateTime today = DateTime.Today;
+    int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
+    DateTime calculatedWeekStart = today.AddDays(-1 * diff).Date;
+    DateTime calculatedWeekEnd = calculatedWeekStart.AddDays(6);
+
+    var weekStart = (DateTime?)ViewBag.WeekStart ?? calculatedWeekStart;
+    var weekEnd = (DateTime?)ViewBag.WeekEnd ?? calculatedWeekEnd;
+    var userID = Context.Session.GetString("UserID");
 }
 
 <div class="flex flex-col gap-6">
+  
+
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
             <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
@@ -17,27 +30,42 @@
             <h3 class="font-bold text-gray-700 mb-4 flex items-center gap-2">
                 <i class="bi bi-cloud-sun"></i> Today's Weather
             </h3>
-            
-            <div class="flex flex-col items-center justify-center py-6">
-                <i class="bi bi-brightness-high text-yellow-400 text-6xl mb-4"></i>
-                <h2 class="text-5xl font-bold text-gray-800">32°C</h2>
-                <p class="text-gray-500 font-medium mt-2">Sunny & Clear</p>
-                <p class="text-gray-400 text-sm">Davao City, PH</p>
+
+            <!-- Loading state -->
+            <div id="weatherLoading" class="flex flex-col items-center justify-center py-6">
+                <div class="w-8 h-8 border-4 border-gray-200 border-t-[#3D4637] rounded-full animate-spin mb-3"></div>
+                <p class="text-xs text-gray-400">Loading weather...</p>
             </div>
 
-            <div class="grid grid-cols-3 gap-4 mt-6 border-t border-gray-100 pt-6">
-                <div class="text-center">
-                    <p class="text-xs text-gray-400">Humidity</p>
-                    <p class="font-bold text-gray-700">65%</p>
+            <!-- Weather content (populated by JS) -->
+            <div id="weatherContent" class="hidden">
+                <div class="flex flex-col items-center justify-center py-4">
+                    <div id="weatherIcon" class="text-6xl mb-3">&#9728;&#65039;</div>
+                    <h2 id="weatherTemp" class="text-5xl font-bold text-gray-800">--&deg;C</h2>
+                    <p id="weatherDesc" class="text-gray-500 font-medium mt-2">--</p>
+                    <p id="weatherLoc"  class="text-gray-400 text-sm">--</p>
                 </div>
-                <div class="text-center border-l border-gray-100">
-                    <p class="text-xs text-gray-400">Wind</p>
-                    <p class="font-bold text-gray-700">12 km/h</p>
+                <div class="grid grid-cols-3 gap-4 mt-4 border-t border-gray-100 pt-4">
+                    <div class="text-center">
+                        <p class="text-xs text-gray-400">Humidity</p>
+                        <p id="weatherHumidity" class="font-bold text-gray-700">--%</p>
+                    </div>
+                    <div class="text-center border-l border-gray-100">
+                        <p class="text-xs text-gray-400">Wind</p>
+                        <p id="weatherWind" class="font-bold text-gray-700">-- km/h</p>
+                    </div>
+                    <div class="text-center border-l border-gray-100">
+                        <p class="text-xs text-gray-400">Updated</p>
+                        <p id="weatherUpdated" class="font-bold text-gray-700 text-[10px]">--</p>
+                    </div>
                 </div>
-                <div class="text-center border-l border-gray-100">
-                    <p class="text-xs text-gray-400">Chance of Rain</p>
-                    <p class="font-bold text-gray-700">10%</p>
-                </div>
+            </div>
+
+            <!-- Error / no-coordinates state -->
+            <div id="weatherError" class="hidden flex-col items-center justify-center py-6 text-center">
+                <span class="text-4xl mb-2">&#127777;&#65039;</span>
+                <p class="text-sm text-gray-500 font-medium">Weather unavailable</p>
+                <p class="text-xs text-gray-400 mt-1">No coordinates set for your branch yet.</p>
             </div>
         </div>
 
@@ -46,71 +74,176 @@
                 <h3 class="font-bold text-gray-700 flex items-center gap-2">
                     <i class="bi bi-calendar-week"></i> My Schedule This Week
                 </h3>
-                <span class="text-xs text-gray-400 font-medium">Oct 21 - Oct 27</span>
+                <span class="text-xs text-gray-400 font-medium">@weekStart.ToString("MMM dd") - @weekEnd.ToString("MMM dd")</span>
             </div>
 
             <div class="space-y-4">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-green-50 rounded-lg border border-green-100">
-                    <div class="mb-2 sm:mb-0">
-                        <p class="font-bold text-gray-800">Today</p>
-                        <p class="text-xs text-gray-500">Thu, Oct 24</p>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-gray-600">
-                        <i class="bi bi-clock"></i> 06:00 AM - 02:00 PM
-                    </div>
-                    <div class="flex items-center gap-2 mt-2 sm:mt-0">
-                         <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">Matina Branch</span>
-                         <span class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded">ON SHIFT</span>
-                    </div>
-                </div>
+                @{
+                    var todayDate = DateTime.Today;
+                    var attendances = ViewBag.Attendances as List<IT_15_UrbanGrind.Models.Attendance> ?? new List<IT_15_UrbanGrind.Models.Attendance>();
+                    for (int i = 0; i < 7; i++)
+                    {
+                        var currentDay = weekStart.AddDays(i);
+                        var daySchedule = schedules.FirstOrDefault(s => s.ScheduleDate.Date == currentDay.Date);
+                        var isToday = currentDay.Date == todayDate;
+                        var dayOfWeek = currentDay.ToString("ddd");
 
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
-                    <div class="mb-2 sm:mb-0">
-                        <p class="font-bold text-gray-800">Fri</p>
-                        <p class="text-xs text-gray-500">Oct 25</p>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-gray-600">
-                        <i class="bi bi-clock"></i> 06:00 AM - 02:00 PM
-                    </div>
-                    <div class="flex items-center gap-2 mt-2 sm:mt-0">
-                         <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">Matina Branch</span>
-                         <span class="text-xs font-bold text-gray-500 bg-gray-200 px-2 py-1 rounded">UPCOMING</span>
-                    </div>
-                </div>
+                        if (daySchedule != null)
+                        {
+                            var attendance = attendances.FirstOrDefault(a => a.ScheduleID == daySchedule.ScheduleID);
+                            var bgColor = isToday ? "bg-green-50" : "bg-gray-50";
+                            var borderColor = isToday ? "border-green-100" : "border-gray-100";
+                            var statusBg = isToday ? "bg-[#3D4637]" : "bg-gray-400";
+                            var statusText = isToday ? "ON SHIFT" : "UPCOMING";
 
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100">
-                    <div class="mb-2 sm:mb-0">
-                         <p class="font-bold text-gray-800">Sat</p>
-                         <p class="text-xs text-gray-500">Oct 26</p>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-gray-600">
-                        <i class="bi bi-clock"></i> 02:00 PM - 10:00 PM
-                    </div>
-                    <div class="flex items-center gap-2 mt-2 sm:mt-0">
-                         <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">Matina Branch</span>
-                         <span class="text-xs font-bold text-gray-500 bg-gray-200 px-2 py-1 rounded">UPCOMING</span>
-                    </div>
-                </div>
+                            if (attendance != null && attendance.TimeOut != null)
+                            {
+                                statusBg = "bg-blue-600";
+                                statusText = "COMPLETED";
+                            }
 
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-white rounded-lg border border-dashed border-gray-200">
-                    <div class="mb-2 sm:mb-0">
-                         <p class="font-bold text-gray-400">Sun</p>
-                         <p class="text-xs text-gray-400">Oct 27</p>
-                    </div>
-                    <div class="text-sm text-gray-400 italic">
-                        Rest Day
-                    </div>
-                    <div class="mt-2 sm:mt-0">
-                         <span class="text-xs font-bold text-white bg-red-300 px-2 py-1 rounded">OFF</span>
-                    </div>
-                </div>
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 @bgColor rounded-lg border @borderColor shadow-sm">
+                                <div class="mb-2 sm:mb-0">
+                                    <p class="font-bold text-gray-800">@dayOfWeek</p>
+                                    <p class="text-xs text-gray-500">@currentDay.ToString("MMM dd")</p>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2 text-sm text-gray-600 font-medium">
+                                        <i class="bi bi-calendar-event"></i> @DateTime.Today.Add(daySchedule.TimeStart).ToString("hh:mm tt") - @DateTime.Today.Add(daySchedule.TimeOut).ToString("hh:mm tt")
+                                    </div>
+                                    @if (attendance != null)
+                                    {
+                                        <div class="flex flex-col gap-1">
+                                            <p class="text-[11px] font-bold @(attendance.StatusStart == "Late" ? "text-red-600" : "text-green-600")">
+                                                IN: @(attendance.TimeStart?.ToString(@"hh\:mm") ?? "--:--") (@attendance.StatusStart)
+                                            </p>
+                                            @if (attendance.TimeOut != null)
+                                            {
+                                                <p class="text-[11px] font-bold @(attendance.StatusEnd == "Early" ? "text-orange-600" : attendance.StatusEnd == "Overtime" ? "text-purple-600" : "text-green-600")">
+                                                    OUT: @(attendance.TimeOut?.ToString(@"hh\:mm") ?? "--:--") (@attendance.StatusEnd)
+                                                </p>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 sm:mt-0">
+                                    <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">@daySchedule.User?.Employee?.BranchName</span>
+                                    <span class="text-xs font-bold text-white @statusBg px-2 py-1 rounded">@statusText</span>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-white rounded-lg border border-dashed border-gray-200 opacity-60">
+                                <div class="mb-2 sm:mb-0">
+                                    <p class="font-bold text-gray-400">@dayOfWeek</p>
+                                    <p class="text-xs text-gray-400">@currentDay.ToString("MMM dd")</p>
+                                </div>
+                                <div class="text-sm text-gray-400 italic">
+                                    Rest Day
+                                </div>
+                                <div class="mt-2 sm:mt-0">
+                                    <span class="text-xs font-bold text-white bg-red-300 px-2 py-1 rounded uppercase">Off</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
             </div>
 
             <div class="mt-6 text-right">
-                <a href="#" class="text-sm font-semibold text-gray-600 hover:text-gray-800 transition-colors">
-                    View Full Month Schedule <i class="bi bi-arrow-right ml-1"></i>
+                <a href="@Url.Action("EmployeeSchedule", "Schedule")" class="text-sm font-semibold text-gray-600 hover:text-gray-800 transition-colors">
+                    View Full Schedule Details <i class="bi bi-arrow-right ml-1"></i>
                 </a>
             </div>
         </div>
     </div>
 </div>
+
+@if (User.IsInRole("Employee") || User.IsInRole("Staff") || User.IsInRole("Barista"))
+{
+    <div class="employee-weather-widget">
+        <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-100 flex items-center gap-4">
+            <div id="fixedWeatherIcon" class="text-4xl">🌡️</div>
+            <div>
+                <h6 id="fixedWeatherLoc" class="text-xs font-bold text-gray-400 uppercase tracking-wide">--</h6>
+                <h4 id="fixedWeatherTemp" class="text-xl font-bold text-gray-800">--°C</h4>
+                <p id="fixedWeatherDesc" class="text-[10px] text-gray-500">Loading weather...</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .employee-weather-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 240px;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+        .employee-weather-widget:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+}
+
+@section Scripts {
+<script>
+    function loadEmployeeWeather() {
+        $('#weatherLoading').show();
+        $('#weatherContent').hide();
+        $('#weatherError').hide();
+        
+        $.ajax({
+            url: '/Weather/GetEmployeeBranchWeather',
+            type: 'GET',
+            success: function(response) {
+                $('#weatherLoading').hide();
+                
+                if (response.error || !response.weather) {
+                    $('#weatherError').removeClass('hidden').show();
+                    return;
+                }
+                
+                displayEmployeeWeather(response);
+            },
+            error: function() {
+                $('#weatherLoading').hide();
+                $('#weatherError').removeClass('hidden').show();
+            }
+        });
+    }
+
+    function displayEmployeeWeather(data) {
+        let branch = data.branch;
+        let weather = data.weather;
+        
+        document.getElementById('weatherIcon').textContent     = weather.weatherIcon;
+        document.getElementById('weatherTemp').textContent     = weather.temperature + '\u00B0C';
+        document.getElementById('weatherDesc').textContent     = weather.weatherDescription;
+        document.getElementById('weatherLoc').textContent      = branch.branchName;
+        document.getElementById('weatherHumidity').textContent = weather.humidity + '%';
+        document.getElementById('weatherWind').textContent     = weather.windSpeed + ' km/h';
+        document.getElementById('weatherUpdated').textContent  = new Date(weather.lastUpdated).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        // Update fixed widget
+        const fixedIcon = document.getElementById('fixedWeatherIcon');
+        if (fixedIcon) fixedIcon.textContent = weather.weatherIcon;
+        const fixedTemp = document.getElementById('fixedWeatherTemp');
+        if (fixedTemp) fixedTemp.textContent = weather.temperature + '°C';
+        const fixedLoc = document.getElementById('fixedWeatherLoc');
+        if (fixedLoc) fixedLoc.textContent = branch.branchName;
+        const fixedDesc = document.getElementById('fixedWeatherDesc');
+        if (fixedDesc) fixedDesc.textContent = weather.weatherDescription;
+        
+        $('#weatherContent').removeClass('hidden').show();
+    }
+
+    // Load weather on page load
+    $(document).ready(loadEmployeeWeather);
+    
+    // Auto-refresh every hour
+    setInterval(loadEmployeeWeather, 60 * 60 * 1000);
+</script>
+}

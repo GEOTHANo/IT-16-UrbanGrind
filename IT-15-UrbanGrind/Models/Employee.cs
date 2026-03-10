@@ -38,7 +38,6 @@ namespace IT_15_UrbanGrind.Models
         [StringLength(10)]
         public string? Position { get; set; }
 
-        // Foreign key to Branch table
         public int? Branch { get; set; }
 
         [ForeignKey("Branch")]
@@ -49,7 +48,11 @@ namespace IT_15_UrbanGrind.Models
         [StringLength(10)]
         public string? Status { get; set; } = "Active";
 
-        // Helper property for display
+        [StringLength(255)]
+        public string? QRCodePath { get; set; }
+
+        public DateTime? QRCodeGeneratedDate { get; set; }
+
         [NotMapped]
         public string FullName => $"{LastName}, {FirstName}";
 

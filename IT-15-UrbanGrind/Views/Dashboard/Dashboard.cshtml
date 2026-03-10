@@ -1,186 +1,457 @@
-﻿@{
+﻿@model IT_15_UrbanGrind.ViewModels.DashboardViewModel
+@{
     ViewData["Title"] = "Dashboard";
 }
 
 <div class="flex flex-col lg:flex-row gap-6">
     <div class="flex-1 min-w-0">
+        <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
-                <p class="text-gray-500 text-sm mt-1">Welcome back! Here's what's happening today.</p>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                
+                <button onclick="showDateRangeModal('dashboard')" class="bg-[#3D4637] text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 hover:opacity-90 transition-all shadow-md">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span>Generate Summary Report</span>
+                </button>
             </div>
             
-            <div class="bg-white px-4 py-3 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
-                <div class="flex items-center gap-3 border-r border-gray-100 pr-4">
-                    <i class="bi bi-cloud-sun text-yellow-500 text-2xl"></i>
+            <div class="bg-white px-4 py-3 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4" id="weatherContainer">
+                <div class="flex items-center gap-3 border-r border-gray-100 pr-4" id="weatherMain">
+                    <div id="weatherIcon" class="text-2xl">🌡️</div>
                     <div>
-                        <p class="text-lg font-bold text-gray-800 leading-none">32°C</p>
-                        <p class="text-xs text-gray-500">Davao City</p>
+                        <p class="text-lg font-bold text-gray-800 leading-none" id="weatherTemp">--°C</p>
+                        <p class="text-xs text-gray-500" id="weatherLoc">Loading...</p>
                     </div>
                 </div>
-                <div class="text-xs text-gray-500 space-y-0.5">
+                <div class="text-xs text-gray-500 space-y-0.5" id="weatherDetails">
                     <div class="flex items-center gap-2">
                         <i class="bi bi-droplet text-blue-400"></i>
-                        <span>65% Humidity</span>
+                        <span id="weatherHumidity">--%</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <i class="bi bi-wind text-gray-400"></i>
-                        <span>12 km/h Wind</span>
+                        <span id="weatherWind">-- km/h</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+        <!-- KPI Grid: Top 6 Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+            <!-- Card 1: Monthly Revenue -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
                 <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Total<br>Employees</span>
-                    <i class="bi bi-people text-gray-300 text-xl"></i>
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">MONTHLY REVENUE</span>
+                    <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 shadow-sm">
+                        <i class="bi bi-currency-dollar text-xl"></i>
+                    </div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="text-4xl font-bold text-gray-800 mb-2">142</h3>
-                    <p class="text-xs font-medium text-green-500 flex items-center gap-1.5">
-                        <i class="bi bi-graph-up-arrow"></i> 
-                        <span>+4 this month</span>
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">₱@Model.MonthlySales.ToString("N0")</h3>
+                    <div class="flex items-center gap-2">
+                         <span class="text-[10px] font-bold py-1 px-2 rounded-lg @(Model.SalesGrowth >= 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700") flex items-center gap-1">
+                            <i class="bi @(Model.SalesGrowth >= 0 ? "bi-arrow-up-right" : "bi-arrow-down-right")"></i> 
+                            @Model.SalesGrowth.ToString("N1")%
+                        </span>
+                        <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">vs Last Month</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Human Capital -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
+                <div class="flex justify-between items-start">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">HUMAN CAPITAL</span>
+                    <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 shadow-sm">
+                        <i class="bi bi-people text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">@Model.TotalEmployees</h3>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span> ACTIVE EMPLOYEES
                     </p>
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+            <!-- Card 3: Operations (Active Shifts) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
                 <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Active<br>Shifts</span>
-                    <i class="bi bi-clock text-gray-300 text-xl"></i>
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">LIVE OPERATIONS</span>
+                    <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 shadow-sm animate-pulse">
+                        <i class="bi bi-broadcast text-xl"></i>
+                    </div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="text-4xl font-bold text-gray-800 mb-2">38</h3>
-                    <p class="text-xs font-medium text-gray-500 whitespace-nowrap">Currently clocked in</p>
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">@Model.ActiveShifts</h3>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">STAFF CURRENTLY CLOCKED IN</p>
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+            <!-- Card 4: Workflow Alerts (Pending Requests) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
                 <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Pending<br>Requests</span>
-                    <i class="bi bi-file-text text-gray-300 text-xl"></i>
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">WORKFLOW QUEUE</span>
+                    <div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600 shadow-sm">
+                        <i class="bi bi-file-earmark-text text-xl"></i>
+                    </div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="text-4xl font-bold text-gray-800 mb-2">7</h3>
-                    <p class="text-xs font-medium text-red-500 flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="bi bi-exclamation-circle"></i> 
-                        <span>Needs attention</span>
-                    </p>
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">@Model.PendingRequests</h3>
+                    <p class="text-[10px] text-orange-500 font-bold uppercase tracking-widest">PENDING APPROVALS</p>
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[160px] transition-transform hover:-translate-y-1 duration-200">
+            <!-- Card 5: Inventory Risk (Low Stock) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
                 <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider leading-snug">Monthly<br>Sales</span>
-                    <i class="bi bi-graph-up text-gray-300 text-xl"></i>
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">INVENTORY RISK</span>
+                    <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-red-600 shadow-sm">
+                        <i class="bi bi-exclamation-triangle text-xl"></i>
+                    </div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="text-4xl font-bold text-gray-800 mb-2 tracking-tight">$124.5k</h3>
-                    <p class="text-xs font-medium text-green-500 flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="bi bi-graph-up-arrow"></i> 
-                        <span>+12% vs last month</span>
-                    </p>
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">@Model.LowStockCount</h3>
+                    <p class="text-[10px] text-red-500 font-bold uppercase tracking-widest">CRITICAL STOCK ALERTS</p>
+                </div>
+            </div>
+
+            <!-- Card 6: Supply Chain (Suppliers) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between min-h-[140px] transition-all hover:shadow-md">
+                <div class="flex justify-between items-start">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-snug">SUPPLY NETWORK</span>
+                    <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 shadow-sm">
+                        <i class="bi bi-truck text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-black text-gray-800 mb-1">@Model.TotalSuppliers</h3>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">VERIFIED ACTIVE VENDORS</p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 gap-3">
-                <h3 class="font-bold text-gray-700">Store Performance Comparison</h3>
-                <select class="text-sm border-gray-200 rounded-md px-2 py-1 text-gray-600 focus:ring-0 focus:border-gray-300 w-full sm:w-auto">
-                    <option>Last 30 Days</option>
-                    <option>This Year</option>
-                </select>
+        <!-- Sales Comparison Section -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mb-8 overflow-hidden relative">
+            <div class="absolute top-0 right-0 p-8 opacity-[0.03]">
+                <i class="bi bi-bar-chart-fill text-9xl"></i>
             </div>
-            
-            <div class="h-[200px] sm:h-[250px] flex items-end justify-between gap-2 sm:gap-4 px-2 sm:px-4 md:px-12 text-center pb-2">
-                <div class="flex flex-col items-center gap-2 w-full group">
-                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[140px] sm:h-[180px] flex flex-col justify-end overflow-hidden">
-                         <div class="bg-[#555f51] h-[70%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
-                    </div>
-                    <span class="text-xs text-gray-500 font-medium">Matina</span>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 relative z-10">
+                <div>
+                    <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Financial Performance Comparison</h3>
+                    <p class="text-xs text-gray-400 mt-1">Revenue vs payroll distribution across all branches.</p>
                 </div>
-                <div class="flex flex-col items-center gap-2 w-full group">
-                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[170px] sm:h-[220px] flex flex-col justify-end overflow-hidden">
-                         <div class="bg-[#555f51] h-[60%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
+                <!-- Month / Year Filters + Legend -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Month Select -->
+                    <select id="chartMonth" onchange="refreshComparisonChart()"
+                            class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none focus:border-[#3D4637] cursor-pointer transition-all">
+                        @{
+                            var months = new[] { "January","February","March","April","May","June","July","August","September","October","November","December" };
+                            for (int m = 1; m <= 12; m++)
+                            {
+                                if (m == DateTime.Now.Month)
+                                {
+                                    <option value="@m" selected>@months[m - 1]</option>
+                                }
+                                else
+                                {
+                                    <option value="@m">@months[m - 1]</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <!-- Year Select -->
+                    <select id="chartYear" onchange="refreshComparisonChart()"
+                            class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none focus:border-[#3D4637] cursor-pointer transition-all">
+                        @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 4; y--)
+                        {
+                            if (y == DateTime.Now.Year)
+                            {
+                                <option value="@y" selected>@y</option>
+                            }
+                            else
+                            {
+                                <option value="@y">@y</option>
+                            }
+                        }
+                    </select>
+                    <!-- Legend -->
+                    <div class="flex items-center gap-4 ml-2">
+                        <div class="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase">
+                            <div class="w-3 h-3 bg-[#3D4637] rounded-full"></div> Revenue
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase">
+                            <div class="w-3 h-3 bg-[#DEE5D8] rounded-full"></div> Payroll
+                        </div>
                     </div>
-                    <span class="text-xs text-gray-500 font-medium">Toril</span>
                 </div>
-                <div class="flex flex-col items-center gap-2 w-full group">
-                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[110px] sm:h-[140px] flex flex-col justify-end overflow-hidden">
-                         <div class="bg-[#555f51] h-[80%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
-                    </div>
-                    <span class="text-xs text-gray-500 font-medium">Bajada</span>
+            </div>
+
+            <!-- Loading overlay -->
+            <div id="chartLoading" class="hidden absolute inset-0 bg-white/70 flex items-center justify-center rounded-2xl z-20">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-[3px] border-gray-100 border-t-[#3D4637] rounded-full animate-spin"></div>
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Loading data...</span>
                 </div>
-                <div class="flex flex-col items-center gap-2 w-full group">
-                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[155px] sm:h-[200px] flex flex-col justify-end overflow-hidden">
-                         <div class="bg-[#555f51] h-[75%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
-                    </div>
-                    <span class="text-xs text-gray-500 font-medium">Lanang</span>
-                </div>
-                <div class="flex flex-col items-center gap-2 w-full group">
-                    <div class="w-full max-w-[60px] bg-gray-200 rounded-t-sm relative h-[125px] sm:h-[160px] flex flex-col justify-end overflow-hidden">
-                         <div class="bg-[#555f51] h-[85%] w-full transition-all duration-500 group-hover:bg-[#3D4637]"></div>
-                    </div>
-                    <span class="text-xs text-gray-500 font-medium">Ecoland</span>
-                </div>
+            </div>
+
+            <!-- Period label -->
+            <p id="chartPeriodLabel" class="text-[10px] font-bold text-[#3D4637] uppercase tracking-widest mb-4 relative z-10"></p>
+
+            <div class="h-[350px] w-full mt-2">
+                <canvas id="comparisonChart"></canvas>
             </div>
         </div>
+
+        <!-- Branch Intelligence Units ("Folders") -->
+        <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-3">
+            <span class="w-8 h-[1px] bg-gray-200"></span> Branch Intelligence Hub
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            @foreach (var branch in Model.BranchPerformances)
+            {
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all hover:border-[#3D4637]/30 hover:shadow-lg">
+                    <!-- Branch Header ("Tab" style) -->
+                    <div class="bg-gray-50/50 border-b border-gray-50 px-6 py-4 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-[#3D4637]">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <h4 class="font-black text-gray-800 uppercase tracking-tight">@branch.BranchName</h4>
+                        </div>
+                        <span class="text-[10px] font-black px-2 py-1 bg-green-50 text-green-700 rounded-full uppercase tracking-widest">Active</span>
+                    </div>
+
+                    <div class="p-6">
+                        <!-- Branch Stats Row -->
+                        <div class="grid grid-cols-3 gap-4 mb-8">
+                            <div class="text-center">
+                                <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Monthly Sales</p>
+                                <p class="text-sm font-black text-gray-800">₱@branch.SalesAmount.ToString("N0")</p>
+                            </div>
+                            <div class="text-center border-x border-gray-100">
+                                <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Payroll Cost</p>
+                                <p class="text-sm font-black text-gray-800">₱@branch.PayrollAmount.ToString("N0")</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Headcount</p>
+                                <p class="text-sm font-black text-gray-800">@branch.EmployeeCount</p>
+                            </div>
+                        </div>
+
+                        <!-- Trend Chart -->
+                        <div class="relative pt-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest">6-Month Trend</p>
+                                <p class="text-[9px] font-bold text-[#3D4637]">VOLUMETRIC ANALYSIS</p>
+                            </div>
+                            <div class="h-[120px] w-full">
+                                <canvas id="trendChart_@branch.BranchName.Replace(" ", "_")"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="weatherSection" class="mb-12">
+            <div class="bg-white p-12 rounded-2xl shadow-sm border border-gray-100 text-center text-gray-400">
+                <div class="inline-block w-10 h-10 border-[3px] border-gray-50 border-t-[#3D4637] rounded-full animate-spin mb-6"></div>
+                <p class="text-xs font-black tracking-[0.2em] uppercase">Synchronizing satellite atmospheric telemetry...</p>
+            </div>
+        </div>
+
     </div>
 
-    <div class="w-full lg:w-[320px] flex-shrink-0">
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-fit sticky top-[80px]">
-            <h3 class="font-bold text-gray-800 mb-6">Live Alerts</h3>
+    <!-- Sidebar Alerts -->
+    <div class="w-full lg:w-[350px] flex-shrink-0">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit sticky top-[80px]">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="font-bold text-gray-800 uppercase tracking-widest text-xs">Live Intelligence</h3>
+                <span class="px-2 py-0.5 bg-gray-100 text-gray-400 text-[10px] font-bold rounded-full">REALTIME</span>
+            </div>
             
-            <div class="space-y-6 relative">
+            <div class="space-y-8 relative">
                  <div class="absolute left-[15px] top-2 bottom-2 w-[1px] bg-gray-100 -z-10"></div>
 
-                <div class="flex gap-4 group cursor-pointer">
-                    <div class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center flex-shrink-0 border border-red-100 shadow-sm group-hover:scale-110 transition-transform">
-                        <i class="bi bi-slash-circle"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-800">Low Stock Warning</p>
-                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Coffee Beans (Arabica) is below threshold at Toril Branch.</p>
-                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">10 mins ago</span>
-                    </div>
-                </div>
+                 @if (Model.RecentAlerts != null && Model.RecentAlerts.Any())
+                 {
+                     @foreach (var alert in Model.RecentAlerts)
+                     {
+                        <div class="flex gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center flex-shrink-0 border border-gray-100 shadow-sm transition-all group-hover:bg-[#3D4637] group-hover:text-white">
+                                <i class="bi @alert.Icon"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-800 leading-tight">@alert.Title</p>
+                                <p class="text-xs text-gray-500 mt-1 leading-relaxed">@alert.Message</p>
+                                <span class="text-[8px] font-black text-gray-300 mt-2 block uppercase tracking-widest">@alert.TimeAgo</span>
+                            </div>
+                        </div>
+                     }
+                 }
+                 else
+                 {
+                     <div class="text-center py-12">
+                        <i class="bi bi-check2-circle text-gray-100 text-5xl"></i>
+                        <p class="text-xs text-gray-400 font-bold uppercase mt-4">No active threats detected</p>
+                     </div>
+                 }
+            </div>
 
-                <div class="flex gap-4 group cursor-pointer">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0 border border-blue-100 shadow-sm group-hover:scale-110 transition-transform">
-                        <i class="bi bi-file-earmark-text"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-800">New Leave Request</p>
-                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Maria Santos requested sick leave for tomorrow.</p>
-                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">45 mins ago</span>
-                    </div>
-                </div>
-
-                <div class="flex gap-4 group cursor-pointer">
-                    <div class="w-8 h-8 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center flex-shrink-0 border border-yellow-100 shadow-sm group-hover:scale-110 transition-transform">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-800">Late Clock-in</p>
-                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">John Doe clocked in 15 mins late at Matina.</p>
-                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">1 hour ago</span>
-                    </div>
-                </div>
-
-                <div class="flex gap-4 group cursor-pointer">
-                    <div class="w-8 h-8 rounded-lg bg-green-50 text-green-500 flex items-center justify-center flex-shrink-0 border border-green-100 shadow-sm group-hover:scale-110 transition-transform">
-                        <i class="bi bi-check-circle"></i>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-800">Payroll Generated</p>
-                        <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Payslips for Oct 1-15 period are ready for review.</p>
-                        <span class="text-[0.65rem] font-bold text-gray-400 mt-2 block uppercase tracking-wide">2 hours ago</span>
-                    </div>
+            <div class="mt-10 pt-6 border-t border-gray-50">
+                <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">SUPPLIER NETWORK</h4>
+                <div class="flex justify-between items-center bg-gray-50 p-4 rounded-xl">
+                    <span class="text-xs font-bold text-gray-700">ACTIVE PARTNERS</span>
+                    <span class="text-xl font-black text-gray-800">@Model.TotalSuppliers</span>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize Comparison Chart
+    const ctxComp = document.getElementById('comparisonChart').getContext('2d');
+    let comparisonChart = null;
+
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function buildChart(labels, salesData, payrollData) {
+        if (comparisonChart) {
+            comparisonChart.destroy();
+        }
+        comparisonChart = new Chart(ctxComp, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Revenue',
+                        data: salesData,
+                        backgroundColor: '#3D4637',
+                        borderRadius: 8,
+                        barPercentage: 0.5,
+                    },
+                    {
+                        label: 'Payroll',
+                        data: payrollData,
+                        backgroundColor: '#DEE5D8',
+                        borderRadius: 8,
+                        barPercentage: 0.5,
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 500, easing: 'easeOutQuart' },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { callback: v => '₱' + v.toLocaleString(), font: { size: 10, weight: 'bold' } }
+                    },
+                    y: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' } } }
+                }
+            }
+        });
+    }
+
+    function refreshComparisonChart() {
+        const month = document.getElementById('chartMonth').value;
+        const year  = document.getElementById('chartYear').value;
+        const labelEl = document.getElementById('chartPeriodLabel');
+        const loadEl  = document.getElementById('chartLoading');
+
+        labelEl.textContent = monthNames[parseInt(month) - 1] + ' ' + year;
+        loadEl.classList.remove('hidden');
+
+        $.getJSON(`/Dashboard/GetBranchPerformance?month=${month}&year=${year}`, function(data) {
+            const labels  = data.map(d => d.branchName);
+            const sales   = data.map(d => d.salesAmount);
+            const payroll = data.map(d => d.payrollAmount);
+            buildChart(labels, sales, payroll);
+            loadEl.classList.add('hidden');
+        }).fail(function() {
+            loadEl.classList.add('hidden');
+        });
+    }
+
+    // Initial load with current month/year (server-side data for no flash)
+    (function initChart() {
+        const labels  = @Html.Raw(Json.Serialize(Model.BranchPerformances.Select(b => b.BranchName)));
+        const sales   = @Html.Raw(Json.Serialize(Model.BranchPerformances.Select(b => b.SalesAmount)));
+        const payroll = @Html.Raw(Json.Serialize(Model.BranchPerformances.Select(b => b.PayrollAmount)));
+        const month   = @DateTime.Now.Month;
+        const year    = @DateTime.Now.Year;
+        document.getElementById('chartPeriodLabel').textContent = monthNames[month - 1] + ' ' + year;
+        buildChart(labels, sales, payroll);
+    })();
+
+    // Initialize individual branch trend charts
+    @foreach (var branch in Model.BranchPerformances)
+    {
+        var canvasId = $"trendChart_{branch.BranchName.Replace(" ", "_")}";
+        <text>
+        const ctx_@branch.BranchName.Replace(" ", "_") = document.getElementById('@canvasId').getContext('2d');
+        new Chart(ctx_@branch.BranchName.Replace(" ", "_"), {
+            type: 'line',
+            data: {
+                labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'NOW'],
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(branch.SalesTrend)),
+                    borderColor: '#3D4637',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    fill: true,
+                    backgroundColor: 'rgba(61, 70, 55, 0.05)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: { display: false }
+                }
+            }
+        });
+        </text>
+    }
+
+    function loadWeather() {
+        updateHeaderWeather();
+        const isManager = @(User.IsInRole("Manager") ? "true" : "false");
+        const url = isManager ? '/Weather/GetManagerWeatherCards' : '/Weather/GetAdminWeatherCards';
+        $.get(url, function(data) { $('#weatherSection').html(data); });
+    }
+
+    function updateHeaderWeather() {
+        const isManager = @(User.IsInRole("Manager") ? "true" : "false");
+        const isAdmin = @((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) ? "true" : "false");
+        if (isAdmin) {
+            $.get('/Weather/GetAllBranchesWeather', function(data) {
+                if (data.error || !data.length) return;
+                const first = data[0];
+                if (first.weather) {
+                    $('#weatherTemp').text(first.weather.temperature + '°C');
+                    $('#weatherLoc').text(first.branch.branchName);
+                    $('#weatherIcon').text(first.weather.weatherIcon);
+                    $('#weatherHumidity').text(first.weather.humidity + '%');
+                    $('#weatherWind').text(first.weather.windSpeed + ' km/h');
+                }
+            });
+        }
+    }
+
+    $(document).ready(loadWeather);
+</script>
+}

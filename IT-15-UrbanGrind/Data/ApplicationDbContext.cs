@@ -20,6 +20,11 @@ namespace IT_15_UrbanGrind.Data
         public DbSet<Tax> Taxes { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<UserRequest> Requests { get; set; }
+        public DbSet<Schedule> Schedules { get; set; }
+        public DbSet<Attendance> Attendances { get; set; }
+        public DbSet<PayrollSchedule> PayrollSchedules { get; set; }
+        public DbSet<Payroll> Payrolls { get; set; }
+        public DbSet<UserLog> UserLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -145,6 +150,103 @@ namespace IT_15_UrbanGrind.Data
                       .HasForeignKey(r => r.ProcessedBy)
                       .OnDelete(DeleteBehavior.Restrict);
             });
+
+            modelBuilder.Entity<Schedule>(entity =>
+            {
+                entity.HasKey(s => s.ScheduleID);
+                entity.Property(s => s.CreatedAt).HasDefaultValueSql("GETDATE()");
+                entity.Property(s => s.UpdatedAt).HasDefaultValueSql("GETDATE()");
+                entity.Property(s => s.Status).HasDefaultValue("Active");
+
+                entity.HasOne(s => s.User)
+                      .WithMany()
+                      .HasForeignKey(s => s.UserID)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Attendance>(entity =>
+            {
+                entity.HasKey(a => a.AttendanceID);
+                
+                entity.HasOne(a => a.Employee)
+                      .WithMany()
+                      .HasForeignKey(a => a.EmployeeID)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Schedule)
+                      .WithMany()
+                      .HasForeignKey(a => a.ScheduleID)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Payroll>(entity =>
+            {
+                entity.HasKey(p => p.PayrollID);
+                entity.Property(p => p.CreatedAt).HasDefaultValueSql("GETDATE()");
+                entity.Property(p => p.PayStatus).HasDefaultValue("Unpaid");
+
+                entity.HasOne(p => p.Employee)
+                      .WithMany()
+                      .HasForeignKey(p => p.EmployeeID)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(p => p.Sales)
+                      .WithMany()
+                      .HasForeignKey(p => p.SalesID)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(p => p.Tax)
+                      .WithMany()
+                      .HasForeignKey(p => p.TaxID)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(p => p.Attendance)
+                      .WithMany()
+                      .HasForeignKey(p => p.AttendanceID)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(p => p.PayrollSchedule)
+                      .WithMany()
+                      .HasForeignKey(p => p.PayrollScheduleID)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<UserLog>(entity =>
+            {
+                entity.HasKey(l => l.LogID);
+                entity.Property(l => l.Timestamp).HasDefaultValueSql("GETDATE()");
+
+                entity.HasOne(l => l.User)
+                      .WithMany()
+                      .HasForeignKey(l => l.UserID)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Seed SuperAdmin Data
+            modelBuilder.Entity<Employee>().HasData(
+                new Employee 
+                { 
+                    EmployeeID = 1, 
+                    FirstName = "Super", 
+                    LastName = "Admin", 
+                    Email = "superadmin@example.com", 
+                    Status = "Active"
+                }
+            );
+
+            modelBuilder.Entity<SystemUser>().HasData(
+                new SystemUser 
+                { 
+                    UserID = 1, 
+                    Username = "SuperAdmin", 
+                    Password = "12345678", 
+                    Role = "SuperAdmin", 
+                    EmployeeID = 1, 
+                    Status = "Active", 
+                    CreatedAt = DateTime.UtcNow, 
+                    UpdatedAt = DateTime.UtcNow 
+                }
+            );
         }
     }
 }

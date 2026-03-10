@@ -17,47 +17,59 @@
         </div>
     }
 
-    <!-- Header -->
-    <div class="flex justify-between items-center">
-        <div class="flex gap-3 w-full md:w-auto">
-            <button onclick="toggleModal('addStockModal')" class="flex-1 md:flex-none justify-center bg-[#3D4637] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#2c3328] transition-colors text-sm font-medium shadow-sm">
-                <i class="bi bi-plus-lg"></i>
-                ADD STOCK
-            </button>
-            <button onclick="toggleModal('checkInventoryModal')" class="flex-1 md:flex-none justify-center bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm">
-                <i class="bi bi-clipboard-check"></i>
-                CHECK INVENTORY
-            </button>
-        </div>
-    </div>
-
-    <!-- Filters Bar -->
-    <form method="get" action="@Url.Action("InventoryItems")" class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-4">
+    
+    <!-- Uniform Filter Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+        <form method="get" action="@Url.Action("InventoryItems")" class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <!-- Search Item -->
             <div class="flex-1 relative">
                 <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" placeholder="Search items by name..." 
-                       class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
+                       class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all">
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-                <select name="categoryFilter" onchange="this.form.submit()" class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
-                    <option value="All Categories">All Categories</option>
-                    <option value="Main Categories" selected="@(ViewBag.CategoryFilter == "Main Categories")">Main Categories</option>
-                    <option value="Food & Add-ons" selected="@(ViewBag.CategoryFilter == "Food & Add-ons")">Food & Add-ons</option>
-                    <option value="Packaging & Serving" selected="@(ViewBag.CategoryFilter == "Packaging & Serving")">Packaging & Serving</option>
-                    <option value="Equipment & Cleaning" selected="@(ViewBag.CategoryFilter == "Equipment & Cleaning")">Equipment & Cleaning</option>
-                    <option value="Others" selected="@(ViewBag.CategoryFilter == "Others")">Others</option>
-                </select>
-                <select name="statusFilter" onchange="this.form.submit()" class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
-                    <option value="Status: All">Status: All</option>
-                    <option value="Active" selected="@(ViewBag.StatusFilter == "Active")">Active</option>
-                    <option value="Inactive" selected="@(ViewBag.StatusFilter == "Inactive")">Inactive</option>
-                </select>
-            </div>
-        </div>
-    </form>
 
-    <!-- Items Catalog -->
+            <!-- Filter Group -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Category:</span>
+                    <select name="categoryFilter" onchange="this.form.submit()" 
+                            class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                        <option value="All Categories">All Categories</option>
+                        <option value="Main Categories" selected="@(ViewBag.CategoryFilter == "Main Categories")">Main Categories</option>
+                        <option value="Food & Add-ons" selected="@(ViewBag.CategoryFilter == "Food & Add-ons")">Food & Add-ons</option>
+                        <option value="Packaging & Serving" selected="@(ViewBag.CategoryFilter == "Packaging & Serving")">Packaging & Serving</option>
+                        <option value="Equipment & Cleaning" selected="@(ViewBag.CategoryFilter == "Equipment & Cleaning")">Equipment & Cleaning</option>
+                        <option value="Others" selected="@(ViewBag.CategoryFilter == "Others")">Others</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
+                    <select name="statusFilter" onchange="this.form.submit()" 
+                            class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                        <option value="Status: All">Status: All</option>
+                        <option value="Active" selected="@(ViewBag.StatusFilter == "Active")">Active</option>
+                        <option value="Inactive" selected="@(ViewBag.StatusFilter == "Inactive")">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0">
+                <button type="button" onclick="toggleModal('checkInventoryModal')" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50 transition-all shadow-sm">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Check</span>
+                </button>
+                <button type="button" onclick="toggleModal('addStockModal')" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-[#3D4637] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2c3328] transition-all shadow-sm">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Add Stock</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100">
             <h3 class="text-lg font-bold text-gray-800">Items Catalog</h3>
@@ -113,18 +125,18 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-center gap-2">
-                                        <button onclick="editItem(@item.ItemID)" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Edit">
+                                        <button onclick="editItem(@item.ItemID)" class="p-1.5 hover:bg-gray-100 rounded-full transition-colors" title="Edit">
                                             <i class="bi bi-pencil text-gray-600"></i>
                                         </button>
                                         @if (item.Status == "Active")
                                         {
-                                            <button onclick="confirmArchive(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Archive">
+                                            <button onclick="confirmArchive(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded-full transition-colors" title="Archive">
                                                 <i class="bi bi-archive text-gray-600"></i>
                                             </button>
                                         }
                                         else
                                         {
-                                            <button onclick="confirmRestore(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Restore">
+                                            <button onclick="confirmRestore(@item.ItemID, '@item.ItemName')" class="p-1.5 hover:bg-gray-100 rounded-full transition-colors" title="Restore">
                                                 <i class="bi bi-arrow-counterclockwise text-gray-600"></i>
                                             </button>
                                         }
@@ -143,7 +155,7 @@
             </table>
         </div>
 
-        <!-- Mobile View remains similar but dynamic -->
+        
         <div class="md:hidden space-y-4 p-4 bg-gray-50">
              @if (Model != null && Model.Any())
              {
@@ -192,12 +204,11 @@
     </div>
 </div>
 
-<!-- Check Inventory Modal -->
-<div id="checkInventoryModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div id="checkInventoryModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <form asp-action="AdjustStock" asp-controller="Inventory" method="post">
             <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
-                <h3 class="text-white font-bold text-lg tracking-wide">CHECK / ADJUST INVENTORY</h3>
+                <h3 class="text-white font-bold text-lg tracking-wide uppercase">Check / Adjust Inventory</h3>
                 <button type="button" onclick="toggleModal('checkInventoryModal')" class="text-white/80 hover:text-white transition-colors">
                     <i class="bi bi-x-lg text-xl"></i>
                 </button>
@@ -257,20 +268,19 @@
                 </div>
             </div>
 
-            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
-                <button type="button" onclick="toggleModal('checkInventoryModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 shadow-sm transition-colors">Adjust Stock</button>
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="toggleModal('checkInventoryModal')" class="px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-full text-sm font-medium hover:bg-red-700 shadow-sm transition-colors">Adjust Stock</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Add Stock Modal -->
-<div id="addStockModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div id="addStockModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <form asp-action="CreateStock" method="post">
             <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
-                <h3 class="text-white font-bold text-lg tracking-wide">ADD STOCK</h3>
+                <h3 class="text-white font-bold text-lg tracking-wide uppercase">Add Stock</h3>
                 <button type="button" onclick="toggleModal('addStockModal')" class="text-white/80 hover:text-white transition-colors">
                     <i class="bi bi-x-lg text-xl"></i>
                 </button>
@@ -319,21 +329,20 @@
                 </div>
             </div>
 
-            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
-                <button type="button" onclick="toggleModal('addStockModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Add Stock</button>
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="toggleModal('addStockModal')" class="px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-full text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Add Stock</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Edit Item Modal -->
-<div id="editItemModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div id="editItemModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <form asp-action="UpdateItem" method="post">
             <input type="hidden" name="ItemID" id="edit_ItemID">
             <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
-                <h3 class="text-white font-bold text-lg tracking-wide">EDIT ITEM</h3>
+                <h3 class="text-white font-bold text-lg tracking-wide uppercase">Edit Item</h3>
                 <button type="button" onclick="toggleModal('editItemModal')" class="text-white/80 hover:text-white transition-colors">
                     <i class="bi bi-x-lg text-xl"></i>
                 </button>
@@ -341,7 +350,7 @@
 
             <div class="p-6 space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Left Column -->
+                    
                     <div class="space-y-6">
                         <div>
                             <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">BASIC INFORMATION</h4>
@@ -390,7 +399,7 @@
                         </div>
                     </div>
 
-                    <!-- Right Column -->
+                    
                     <div class="space-y-6">
                         <div>
                             <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">PRICING & INVENTORY</h4>
@@ -434,16 +443,15 @@
                 </div>
             </div>
 
-            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100">
-                <button type="button" onclick="toggleModal('editItemModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update Item</button>
+            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="toggleModal('editItemModal')" class="px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#3D4637] text-white rounded-full text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update Item</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Archive Modal -->
-<div id="archiveModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div id="archiveModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
         <div class="p-6 text-center">
             <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -455,15 +463,14 @@
             
             <form asp-action="ArchiveItem" method="post" class="flex gap-3 justify-center">
                 <input type="hidden" name="id" id="archive_ID">
-                <button type="button" onclick="toggleModal('archiveModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
-                <button type="submit" class="px-5 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors">Yes, Archive</button>
+                <button type="button" onclick="toggleModal('archiveModal')" class="px-5 py-2.5 border border-gray-300 rounded-full text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-red-600 text-white rounded-full font-medium hover:bg-red-700 transition-colors">Yes, Archive</button>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Restore Modal -->
-<div id="restoreModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div id="restoreModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
         <div class="p-6 text-center">
             <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -475,8 +482,8 @@
             
             <form asp-action="RestoreItem" method="post" class="flex gap-3 justify-center">
                 <input type="hidden" name="id" id="restore_ID">
-                <button type="button" onclick="toggleModal('restoreModal')" class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
-                <button type="submit" class="px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">Yes, Restore</button>
+                <button type="button" onclick="toggleModal('restoreModal')" class="px-5 py-2.5 border border-gray-300 rounded-full text-gray-700 font-medium hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-green-600 text-white rounded-full font-medium hover:bg-green-700 transition-colors">Yes, Restore</button>
             </form>
         </div>
     </div>
@@ -484,9 +491,11 @@
 
 <script>
     function toggleModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.toggle('hidden');
+        if (window.toggleModal) {
+            window.toggleModal(modalId);
+        } else {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.toggle('hidden');
         }
     }
 

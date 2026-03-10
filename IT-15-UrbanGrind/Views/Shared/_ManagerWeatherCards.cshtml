@@ -1,0 +1,72 @@
+@using IT_15_UrbanGrind.ViewModels
+@model List<WeatherCardViewModel>
+@{
+    var branchCount = ViewBag.BranchCount ?? 1;
+    var managesMultiple = ViewBag.ManagesMultiple ?? false;
+}
+
+<div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+    <div class="flex justify-between items-center mb-8 pb-4 border-b border-gray-50">
+        <h4 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="bi bi-cloud-sun text-yellow-500"></i> 
+            @if (managesMultiple)
+            {
+                <span>Weather at Your Branches (@branchCount locations)</span>
+            }
+            else
+            {
+                <span>Weather at Your Branch</span>
+            }
+        </h4>
+        <button onclick="refreshManagerWeather()" class="text-[#3D4637] hover:scale-105 transition-transform">
+            <i class="bi bi-arrow-clockwise text-xl"></i>
+        </button>
+    </div>
+    
+    @if (managesMultiple)
+    {
+        <div class="bg-[#3D4637]/5 p-4 rounded-xl mb-8 flex items-center gap-3 text-[#3D4637]">
+            <i class="bi bi-info-circle-fill"></i> 
+            <p class="text-sm font-medium">You manage @branchCount branches. Weather is shown for each location.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            @foreach (var card in Model)
+            {
+                @await Html.PartialAsync("_WeatherCard", card)
+            }
+        </div>
+        
+        @if (Model.Any(w => w.Weather != null))
+        {
+            var avgTemp = Model.Where(w => w.Weather != null).Average(w => w.Weather!.Temperature);
+            var rainCount = Model.Count(w => w.Weather?.WeatherDescription?.Contains("Rain") ?? false);
+            
+            <div class="mt-10 pt-8 border-t border-gray-50 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="bg-gray-50 p-6 rounded-2xl text-center">
+                    <span class="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Average Temp</span>
+                    <span class="text-2xl font-bold text-gray-800">@avgTemp.ToString("0.0")°C</span>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl text-center">
+                    <span class="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Rain Check</span>
+                    <span class="text-2xl font-bold @(rainCount > 0 ? "text-blue-500" : "text-gray-800")">@rainCount/@branchCount <span class="text-xs">Raining</span></span>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl text-center">
+                    <span class="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Coldest Spot</span>
+                    @{
+                        var coldest = Model.Where(w => w.Weather != null)
+                                           .OrderBy(w => w.Weather!.Temperature)
+                                           .FirstOrDefault();
+                    }
+                    <span class="text-lg font-bold text-gray-800 truncate block">@(coldest?.BranchName ?? "N/A")</span>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="max-w-md mx-auto">
+            @await Html.PartialAsync("_WeatherCard", Model.First())
+        </div>
+    }
+</div>

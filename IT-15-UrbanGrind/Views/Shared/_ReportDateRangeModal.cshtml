@@ -1,0 +1,73 @@
+<!-- Report Date Range Selection Modal -->
+<div id="reportDateModal" class="hidden fixed inset-0 bg-black/60 z-[5000] flex items-center justify-center backdrop-blur-md p-4 animate-in fade-in duration-300">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100 duration-300">
+        <div class="bg-sidebar p-8 text-white relative">
+            <h3 class="text-xl font-black uppercase tracking-widest flex items-center gap-3">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Generate Report
+            </h3>
+            <p class="text-white/70 text-xs font-medium uppercase tracking-tight mt-1">Select date range for data filtering</p>
+            <button onclick="closeReportModal()" class="absolute top-6 right-6 text-white/50 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <div class="p-8 space-y-8">
+            <div class="space-y-6">
+                <!-- Dropdown for Quick Selection -->
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Time Period Selection</label>
+                    <div class="relative">
+                        <i class="bi bi-clock-history absolute left-4 top-1/2 -translate-y-1/2 text-sidebar/40"></i>
+                        <select id="reportPeriodDropdown" onchange="handlePeriodChange(this.value)" 
+                                class="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl text-sidebar font-bold focus:outline-none focus:border-sidebar/20 focus:bg-white transition-all appearance-none cursor-pointer">
+                            <option value="custom">📅 Custom Range</option>
+                            <option value="today">☀️ This Day (Today)</option>
+                            <option value="week">🗓️ This Week</option>
+                            <option value="month">📊 This Month</option>
+                            <option value="year">🏢 This Year</option>
+                        </select>
+                        <i class="bi bi-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-sidebar/40 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div id="customDateInputs" class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Start Date</label>
+                        <div class="relative">
+                            <i class="bi bi-calendar-event absolute left-4 top-1/2 -translate-y-1/2 text-sidebar/40"></i>
+                            <input type="date" id="reportStartDate" 
+                                   class="w-full pl-12 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-2xl text-xs text-sidebar font-bold focus:outline-none focus:border-sidebar/20 focus:bg-white transition-all appearance-none cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">End Date</label>
+                        <div class="relative">
+                            <i class="bi bi-calendar-check absolute left-4 top-1/2 -translate-y-1/2 text-sidebar/40"></i>
+                            <input type="date" id="reportEndDate" 
+                                   class="w-full pl-12 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-2xl text-xs text-sidebar font-bold focus:outline-none focus:border-sidebar/20 focus:bg-white transition-all appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-4">
+                <button id="generateReportBtn" onclick="generateReportWithDates()" 
+                        class="w-full py-4 bg-sidebar text-white rounded-full font-black text-sm uppercase tracking-widest shadow-xl shadow-sidebar/20 hover:bg-sidebar-dark active:scale-95 transition-all flex items-center justify-center gap-3">
+                    <i class="bi bi-file-pdf-fill"></i>
+                    Sync & Download PDF
+                </button>
+                <button onclick="closeReportModal()" 
+                        class="w-full py-4 bg-gray-100 text-gray-400 rounded-full font-black text-[10px] uppercase tracking-[0.2em] hover:bg-gray-200 hover:text-gray-500 transition-all">
+                    Cancel Process
+                </button>
+            </div>
+            
+            <p class="text-[9px] text-gray-400 italic text-center leading-relaxed">
+                <i class="bi bi-info-circle-fill opacity-50 mr-1"></i>
+                This report will be securely generated using PDFMonkey. Data is filtered based on system logs within the selected scope.
+            </p>
+        </div>
+    </div>
+</div>

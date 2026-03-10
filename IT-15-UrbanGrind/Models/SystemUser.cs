@@ -9,7 +9,6 @@ namespace IT_15_UrbanGrind.Models
         [Key]
         public int UserID { get; set; }
 
-        // Foreign key referencing Employee
         public int? EmployeeID { get; set; }
 
         [ForeignKey("EmployeeID")]

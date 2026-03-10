@@ -1,390 +1,515 @@
+@model IEnumerable<IT_15_UrbanGrind.Models.Schedule>
 @{
     ViewData["Title"] = "Attendance";
+    var attendances = ViewBag.Attendances as IEnumerable<IT_15_UrbanGrind.Models.Attendance> ?? new List<IT_15_UrbanGrind.Models.Attendance>();
+    var viewType = ViewBag.ViewType as string ?? "Daily";
+    var startDate = (DateTime)ViewBag.StartDate;
+    var endDate = (DateTime)ViewBag.EndDate;
+
+    var pageTitle = "Daily Attendance";
+    if (viewType == "Weekly") pageTitle = "Weekly Attendance";
+    else if (viewType == "Monthly") pageTitle = "Monthly Attendance";
+    else if (viewType == "All") pageTitle = "All Attendance History";
 }
 
 <div class="flex flex-col gap-6">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-
-        <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-             <button class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm w-full sm:w-auto">
-                <i class="bi bi-download"></i>
-                <span>Export CSV</span>
-            </button>
-            <button class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm w-full sm:w-auto">
-                <i class="bi bi-file-earmark-pdf"></i>
-                <span>Export PDF</span>
-            </button>
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex flex-col">
+            <h1 class="text-2xl font-black text-gray-800 tracking-tight">@pageTitle.ToUpper()</h1>
+            <p class="text-xs text-gray-500 font-medium">
+                @(viewType == "All" ? "Full Record History" : $"{startDate:MMMM dd, yyyy} - {endDate:MMMM dd, yyyy}")
+            </p>
         </div>
     </div>
 
-    <!-- Controls -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col gap-4">
-        <!-- Date Range -->
-         <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-gray-600">
-            <span class="font-medium whitespace-nowrap">Date Range:</span>
-            <div class="flex flex-wrap items-center gap-2">
-                <input type="date" value="2023-10-01" class="flex-1 min-w-[140px] pl-3 pr-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#3D4637]">
-                <span class="px-1">-</span>
-                <input type="date" value="2023-10-07" class="flex-1 min-w-[140px] pl-3 pr-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#3D4637]">
+    <!-- Uniform Filter Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <!-- Search Item -->
+            <div class="flex-1 relative">
+
+                <input type="text" id="attendanceSearch" placeholder="Search employee by name..." 
+                       class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all">
+            </div>
+
+            <!-- Filter Group -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">View:</span>
+                    <select onchange="window.location.href='?viewType=' + this.value" 
+                            class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                        <option value="Daily" selected="@(viewType == "Daily")">Daily</option>
+                        <option value="Weekly" selected="@(viewType == "Weekly")">Weekly</option>
+                        <option value="Monthly" selected="@(viewType == "Monthly")">Monthly</option>
+                        <option value="All" selected="@(viewType == "All")">All History</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0">
+                <button type="button" onclick="showDateRangeModal('attendance')" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50 transition-all shadow-sm">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span>Export</span>
+                </button>
+                <button type="button" onclick="openScannerModal()" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-[#3D4637] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2c3328] transition-all shadow-sm">
+                    <i class="bi bi-qr-code-scan"></i>
+                    <span>Scanner</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="bg-white p-12 rounded-xl shadow-sm border border-gray-100 text-center">
+            <i class="bi bi-calendar-x text-gray-300 text-5xl mb-4 block"></i>
+            <h3 class="text-lg font-bold text-gray-800">No records found</h3>
+            <p class="text-gray-500 text-sm mt-1">There are no attendance or schedule records for the selected period.</p>
+        </div>
+    }
+    else
+    {
+        <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[800px]">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            <th class="px-6 py-4">Employee</th>
+                            @if (viewType != "Daily")
+                            {
+                                <th class="px-6 py-4">Date</th>
+                            }
+                            <th class="px-6 py-4">Scheduled</th>
+                            <th class="px-6 py-4">Time In</th>
+                            <th class="px-6 py-4">Time Out</th>
+                            <th class="px-6 py-4">Status (In/Out)</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100" id="attendanceTableBody">
+                        @foreach (var schedule in Model)
+                        {
+                            var attendance = attendances.FirstOrDefault(a => a.ScheduleID == schedule.ScheduleID);
+                            var fullName = schedule.User?.Employee?.FullName ?? "Unknown";
+                            var initials = schedule.User?.Employee?.Initials ?? "??";
+                            var branch = schedule.User?.Employee?.BranchName ?? "N/A";
+
+                            <tr class="hover:bg-gray-50 transition-colors attendance-row" data-name="@fullName.ToLower()">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-[#3D4637] text-white flex items-center justify-center font-bold text-xs">
+                                            @initials
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800 text-sm">@fullName</p>
+                                            <p class="text-[10px] text-gray-500 font-bold uppercase">@branch</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                @if (viewType != "Daily")
+                                {
+                                    <td class="px-6 py-4 text-sm text-gray-600 font-medium">
+                                        @schedule.ScheduleDate.ToString("MMM dd, yyyy")
+                                    </td>
+                                }
+                                <td class="px-6 py-4 text-sm text-gray-600 font-medium">
+                                    @DateTime.Today.Add(schedule.TimeStart).ToString("hh:mm tt") - 
+                                    @DateTime.Today.Add(schedule.TimeOut).ToString("hh:mm tt")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-semibold time-in-cell">
+                                    @(attendance?.TimeStart?.ToString(@"hh\:mm") ?? "--:--")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-semibold time-out-cell">
+                                    @(attendance?.TimeOut?.ToString(@"hh\:mm") ?? "--:--")
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if (attendance == null)
+                                    {
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 stats-badge">
+                                            Pending
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <div class="flex flex-col gap-1">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                  @(attendance.StatusStart == "Late" ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800")">
+                                                In: @attendance.StatusStart
+                                            </span>
+                                            @if (attendance.StatusEnd != null)
+                                            {
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                      @(attendance.StatusEnd == "Early" ? "bg-orange-100 text-orange-800" : 
+                                                        attendance.StatusEnd == "Overtime" ? "bg-purple-100 text-purple-800" : "bg-green-100 text-green-800")">
+                                                    Out: @attendance.StatusEnd
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    @if (attendance == null)
+                                    {
+                                        <button onclick="handleClockAction(@schedule.ScheduleID, '@fullName', 'in')" 
+                                                class="text-xs bg-[#3D4637] text-white rounded-full px-4 py-1.5 hover:opacity-90 transition-all font-medium">
+                                            Clock In
+                                        </button>
+                                    }
+                                    else if (attendance.TimeOut == null)
+                                    {
+                                        <button onclick="handleClockAction(@schedule.ScheduleID, '@fullName', 'out')" 
+                                                class="text-xs border border-[#3D4637] text-[#3D4637] rounded-full px-4 py-1.5 hover:bg-gray-50 transition-all font-medium">
+                                            Clock Out
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-400 italic">Completed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
 
-        <!-- Search -->
-        <div class="relative w-full">
-            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input type="text" placeholder="Search employee..." 
-                   class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637] text-gray-700 placeholder:text-gray-400">
-        </div>
-
-        <!-- Filters -->
-        <div class="flex flex-col sm:flex-row gap-3 w-full">
-            <select class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
-                <option>All Branches</option>
-                <option>Matina</option>
-                <option>Toril</option>
-                <option>Bajada</option>
-            </select>
-            <select class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
-                <option>All Status</option>
-                <option>Present</option>
-                <option>Late</option>
-                <option>Absent</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- Table -->
-    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="overflow-x-auto -webkit-overflow-scrolling-touch">
-            <table class="w-full text-left border-collapse min-w-[800px]">
-                <thead>
-                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        <th class="px-6 py-4">Employee</th>
-                        <th class="px-6 py-4">Date</th>
-                        <th class="px-6 py-4">Check In</th>
-                        <th class="px-6 py-4">Check Out</th>
-                        <th class="px-6 py-4">Hours Worked</th>
-                        <th class="px-6 py-4">Status</th>
-                        <th class="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <!-- Row 1 -->
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-xs">
-                                    SM
-                                1</div>
-                                <div>
-                                    <p class="font-semibold text-gray-800 text-sm">Santos, Maria</p>
-                                    <p class="text-xs text-gray-500">Matina Branch</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">07:55 AM</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:02 PM</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.1 hrs</td>
-                        <td class="px-6 py-4">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Present
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 2 -->
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
-                                    RJ
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-gray-800 text-sm">Reyes, John</p>
-                                    <p class="text-xs text-gray-500">Toril Branch</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">08:32 AM</td>
-                         <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:30 PM</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.0 hrs</td>
-                        <td class="px-6 py-4">
-                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                                Late (32m)
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 3 -->
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">
-                                    GA
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-gray-800 text-sm">Garcia, Ana</p>
-                                    <p class="text-xs text-gray-500">Matina Branch</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">07:58 AM</td>
-                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Active</td>
-                        <td class="px-6 py-4">
-                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Present
-                            </span>
-                        </td>
-                         <td class="px-6 py-4 text-right">
-                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 4 -->
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs">
-                                    LD
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-gray-800 text-sm">Lim, David</p>
-                                    <p class="text-xs text-gray-500">Bajada Branch</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 07, 2023</td>
-                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
-                         <td class="px-6 py-4 text-sm text-gray-400 font-medium">--:--</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">0 hrs</td>
-                        <td class="px-6 py-4">
-                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                Absent
-                            </span>
-                        </td>
-                         <td class="px-6 py-4 text-right">
-                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
-                        </td>
-                    </tr>
-                    
-                      <!-- Row 5 -->
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">
-                                    TE
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-gray-800 text-sm">Tan, Elena</p>
-                                    <p class="text-xs text-gray-500">Toril Branch</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 06, 2023</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-semibold">08:00 AM</td>
-                         <td class="px-6 py-4 text-sm text-gray-800 font-semibold">05:00 PM</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">8.0 hrs</td>
-                        <td class="px-6 py-4">
-                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Present
-                            </span>
-                        </td>
-                         <td class="px-6 py-4 text-right">
-                             <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors">View</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Mobile Card View -->
+        <!-- Mobile View -->
         <div class="md:hidden space-y-4">
-            <!-- Card 1 -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-xs">SM</div>
-                        <div>
-                            <p class="font-semibold text-gray-800 text-sm">Santos, Maria</p>
-                            <p class="text-xs text-gray-500">Matina Branch</p>
+            @foreach (var schedule in Model)
+            {
+                var attendance = attendances.FirstOrDefault(a => a.ScheduleID == schedule.ScheduleID);
+                var fullName = schedule.User?.Employee?.FullName ?? "Unknown";
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 attendance-card" data-name="@fullName.ToLower()">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-[#3D4637] text-white flex items-center justify-center font-bold text-xs">
+                                @schedule.User?.Employee?.Initials
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800 text-sm">@fullName</p>
+                                <p class="text-xs text-gray-500">@schedule.User?.Employee?.BranchName</p>
+                            </div>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
-                </div>
-                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                        <span class="text-xs text-gray-400 block">Date</span>
-                        <span class="font-medium">Oct 07, 2023</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Hours</span>
-                        <span class="font-medium">8.1 hrs</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check In</span>
-                        <span class="font-semibold text-gray-800">07:55 AM</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check Out</span>
-                        <span class="font-semibold text-gray-800">05:02 PM</span>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
-                </div>
-            </div>
-
-            <!-- Card 2 -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">RJ</div>
+                    <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
                         <div>
-                            <p class="font-semibold text-gray-800 text-sm">Reyes, John</p>
-                            <p class="text-xs text-gray-500">Toril Branch</p>
+                            <span class="text-xs text-gray-400 block">Schedule</span>
+                            <span class="font-medium">@DateTime.Today.Add(schedule.TimeStart).ToString("hh:mm tt") - @DateTime.Today.Add(schedule.TimeOut).ToString("hh:mm tt")</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-400 block">Status</span>
+                            <div class="flex flex-col gap-1 mt-1">
+                                @if (attendance == null) { <span class="text-xs font-bold text-gray-400">PENDING</span> }
+                                else {
+                                    <span class="text-[10px] font-bold @(attendance.StatusStart == "Late" ? "text-red-600" : "text-green-600")">IN: @attendance.StatusStart.ToUpper()</span>
+                                    @if (attendance.StatusEnd != null) {
+                                        <span class="text-[10px] font-bold @(attendance.StatusEnd == "Early" ? "text-orange-600" : attendance.StatusEnd == "Overtime" ? "text-purple-600" : "text-green-600")">OUT: @attendance.StatusEnd.ToUpper()</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-400 block">Actual In</span>
+                            <span class="font-semibold text-gray-800">@(attendance?.TimeStart?.ToString(@"hh\:mm") ?? "--:--")</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-400 block">Actual Out</span>
+                            <span class="font-semibold text-gray-800">@(attendance?.TimeOut?.ToString(@"hh\:mm") ?? "--:--")</span>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Late (32m)</span>
-                </div>
-                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                        <span class="text-xs text-gray-400 block">Date</span>
-                        <span class="font-medium">Oct 07, 2023</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Hours</span>
-                        <span class="font-medium">8.0 hrs</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check In</span>
-                        <span class="font-semibold text-gray-800">08:32 AM</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check Out</span>
-                        <span class="font-semibold text-gray-800">05:30 PM</span>
+                    <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                        @if (attendance == null)
+                        {
+                            <button onclick="handleClockAction(@schedule.ScheduleID, '@fullName', 'in')" class="w-full text-xs bg-[#3D4637] text-white rounded-full px-3 py-2 font-medium">Clock In</button>
+                        }
+                        else if (attendance.TimeOut == null)
+                        {
+                            <button onclick="handleClockAction(@schedule.ScheduleID, '@fullName', 'out')" class="w-full text-xs border border-[#3D4637] text-[#3D4637] rounded-full px-3 py-2 font-medium">Clock Out</button>
+                        }
+                        else
+                        {
+                            <span class="w-full text-center text-xs text-gray-400 italic">Completed</span>
+                        }
                     </div>
                 </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
-                </div>
-            </div>
-
-            <!-- Card 3 -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">GA</div>
-                        <div>
-                            <p class="font-semibold text-gray-800 text-sm">Garcia, Ana</p>
-                            <p class="text-xs text-gray-500">Matina Branch</p>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
-                </div>
-                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                        <span class="text-xs text-gray-400 block">Date</span>
-                        <span class="font-medium">Oct 07, 2023</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Hours</span>
-                        <span class="font-medium">Active</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check In</span>
-                        <span class="font-semibold text-gray-800">07:58 AM</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check Out</span>
-                        <span class="text-gray-400">--:--</span>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
-                </div>
-            </div>
-
-            <!-- Card 4 -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs">LD</div>
-                        <div>
-                            <p class="font-semibold text-gray-800 text-sm">Lim, David</p>
-                            <p class="text-xs text-gray-500">Bajada Branch</p>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Absent</span>
-                </div>
-                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                        <span class="text-xs text-gray-400 block">Date</span>
-                        <span class="font-medium">Oct 07, 2023</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Hours</span>
-                        <span class="font-medium">0 hrs</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check In</span>
-                        <span class="text-gray-400">--:--</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check Out</span>
-                        <span class="text-gray-400">--:--</span>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
-                </div>
-            </div>
-            
-             <!-- Card 5 -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">TE</div>
-                        <div>
-                            <p class="font-semibold text-gray-800 text-sm">Tan, Elena</p>
-                            <p class="text-xs text-gray-500">Toril Branch</p>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Present</span>
-                </div>
-                <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                        <span class="text-xs text-gray-400 block">Date</span>
-                        <span class="font-medium">Oct 06, 2023</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Hours</span>
-                        <span class="font-medium">8.0 hrs</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check In</span>
-                        <span class="font-semibold text-gray-800">08:00 AM</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-400 block">Check Out</span>
-                        <span class="font-semibold text-gray-800">05:00 PM</span>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <button class="text-xs border border-gray-200 rounded px-3 py-1 text-gray-600 hover:bg-gray-50 transition-colors w-full">View Details</button>
-                </div>
-            </div>
-
+            }
         </div>
+    }
 </div>
+
+<!-- QR Scanner Modal -->
+<div id="scannerModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 z-[5000] backdrop-blur-md">
+    <div class="bg-white rounded-2xl p-6 max-w-lg w-full mx-4 shadow-2xl">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-gray-900">QR Attendance Scanner</h3>
+            <button onclick="closeScannerModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="bg-gray-100 rounded-xl overflow-hidden relative aspect-square mb-6 border-2 border-dashed border-gray-300 flex items-center justify-center">
+            <div id="reader" class="w-full h-full"></div>
+            <div id="scannerPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                <i class="bi bi-camera text-4xl mb-3"></i>
+                <p class="text-sm">Camera will appear here once started</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <div id="scannedResult" class="hidden p-3 bg-blue-50 text-blue-700 rounded-lg text-sm font-medium text-center">
+                Processing...
+            </div>
+            <button id="startScannerBtn" onclick="startScanner()" class="w-full py-3 bg-[#3D4637] text-white rounded-full hover:opacity-95 transition-all font-bold shadow-lg flex items-center justify-center gap-2">
+                <i class="bi bi-play-fill text-xl"></i>
+                START CAMERA
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Modal for Scans -->
+<div id="feedbackModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 z-[5000] backdrop-blur-md">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all scale-95 duration-300" id="feedbackContent">
+        <div id="feedbackIcon" class="h-24 flex items-center justify-center">
+            <!-- Icon injected by JS -->
+        </div>
+        <div class="p-6 text-center">
+            <h3 id="feedbackTitle" class="text-xl font-bold text-gray-800 mb-2 uppercase tracking-wide"></h3>
+            <p id="feedbackMessage" class="text-sm text-gray-500 mb-6"></p>
+            <button onclick="closeFeedbackModal()" class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full text-xs font-bold uppercase tracking-widest transition-all">Dismiss</button>
+        </div>
+    </div>
+</div>
+
+<!-- Clock Action Modal (for manual and confirmation) -->
+<div id="clockModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 z-[5000] backdrop-blur-md">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" id="modalContent">
+        <div id="modalIcon" class="h-24 flex items-center justify-center">
+            <i class="bi bi-clock-fill text-4xl"></i>
+        </div>
+        <div class="p-6 text-center">
+            <h3 id="modalTitle" class="text-xl font-bold text-gray-800 mb-1 uppercase tracking-wide"></h3>
+            <p id="modalMessage" class="text-sm text-gray-500 mb-6"></p>
+            
+            <div class="flex gap-3">
+                <button onclick="closeClockModal()" class="flex-1 py-3 border border-gray-200 text-gray-500 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-gray-50">Cancel</button>
+                <button id="confirmBtn" class="flex-1 py-3 text-white rounded-full text-xs font-bold uppercase tracking-widest shadow-lg transform active:scale-95 transition-all"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentScheduleId = null;
+        let currentAction = null;
+
+        function handleClockAction(id, name, type) {
+            currentScheduleId = id;
+            currentAction = type;
+            
+            const modal = document.getElementById('clockModal');
+            const content = document.getElementById('modalContent');
+            const title = document.getElementById('modalTitle');
+            const message = document.getElementById('modalMessage');
+            const icon = document.getElementById('modalIcon');
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            title.innerText = type === 'in' ? 'Clock In' : 'Clock Out';
+            message.innerText = `Confirm attendance for ${name}?`;
+            
+            if (type === 'in') {
+                icon.className = 'w-20 h-20 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-6 shadow-lg';
+                icon.innerHTML = '<i class="bi bi-box-arrow-in-right text-3xl"></i>';
+                confirmBtn.innerText = 'Confirm Clock In';
+            } else {
+                icon.className = 'w-20 h-20 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mb-6 shadow-lg';
+                icon.innerHTML = '<i class="bi bi-box-arrow-right text-3xl"></i>';
+                confirmBtn.innerText = 'Confirm Clock Out';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('modal-open-blur');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeClockModal() {
+            const modal = document.getElementById('clockModal');
+            const content = document.getElementById('modalContent');
+            content.classList.add('scale-95', 'opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.classList.remove('modal-open-blur');
+            }, 300);
+        }
+
+        document.getElementById('confirmBtn').addEventListener('click', async () => {
+            const url = currentAction === 'in' ? '/Attendance/TimeIn' : '/Attendance/TimeOut';
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `scheduleId=${currentScheduleId}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        // Search functionality
+        document.getElementById('attendanceSearch').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.attendance-row').forEach(row => {
+                if (row.dataset.name.includes(term)) {
+                    row.classList.remove('filtered-out');
+                } else {
+                    row.classList.add('filtered-out');
+                }
+            });
+            document.querySelectorAll('.attendance-card').forEach(card => {
+                if (card.dataset.name.includes(term)) {
+                    card.classList.remove('filtered-out');
+                } else {
+                    card.classList.add('filtered-out');
+                }
+            });
+            if (typeof updateAllPaginations === 'function') updateAllPaginations();
+        });
+    </script>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        let html5QrCode = null;
+        let isProcessing = false;
+
+        function openScannerModal() {
+            document.getElementById('scannerModal').classList.replace('hidden', 'flex');
+            document.body.classList.add('modal-open-blur');
+        }
+
+        async function startScanner() {
+            const startBtn = document.getElementById('startScannerBtn');
+            const placeholder = document.getElementById('scannerPlaceholder');
+            
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="bi bi-hourglass-split animate-spin text-xl"></i> STARTING...';
+
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    config,
+                    onScanSuccess
+                );
+                placeholder.classList.add('hidden');
+                startBtn.classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                alert("Could not start camera. Please ensure camera permissions are granted.");
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<i class="bi bi-play-fill text-xl"></i> START CAMERA';
+            }
+        }
+
+        async function onScanSuccess(decodedText, decodedResult) {
+            if (isProcessing) return;
+            isProcessing = true;
+            
+            // Pause scanner
+            if (html5QrCode) {
+                try { await html5QrCode.pause(); } catch(e) {}
+            }
+
+            const resultDiv = document.getElementById('scannedResult');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerText = `Processing Scan...`;
+
+            try {
+                const response = await fetch('/Attendance/ScanAttendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `qrData=${decodedText}`
+                });
+
+                const data = await response.json();
+                
+                showFeedback(data.success, data.title, data.message);
+            } catch (err) {
+                console.error(err);
+                showFeedback(false, "Error", "A system error occurred while processing scan.");
+            } finally {
+                isProcessing = false;
+                resultDiv.classList.add('hidden');
+            }
+        }
+
+        function showFeedback(success, title, message) {
+            const modal = document.getElementById('feedbackModal');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const msgEl = document.getElementById('feedbackMessage');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            if (success) {
+                icon.className = 'w-20 h-20 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-6 shadow-lg';
+                icon.innerHTML = '<i class="bi bi-check-lg text-3xl"></i>';
+            } else {
+                icon.className = 'w-20 h-20 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-6 shadow-lg';
+                icon.innerHTML = '<i class="bi bi-x-lg text-3xl"></i>';
+            }
+
+            modal.classList.replace('hidden', 'flex');
+            document.body.classList.add('modal-open-blur');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.replace('flex', 'hidden');
+            document.body.classList.remove('modal-open-blur');
+            // Resume scanner if modal is closed
+            if (html5QrCode) {
+                try { html5QrCode.resume(); } catch(e) {}
+            }
+        }
+
+        function closeScannerModal() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    document.getElementById('scannerPlaceholder').classList.remove('hidden');
+                    document.getElementById('startScannerBtn').classList.remove('hidden');
+                    // Reload the page when scanner is closed to see updated attendance
+                    location.reload();
+                });
+            } else {
+                document.getElementById('scannerModal').classList.replace('flex', 'hidden');
+                document.body.classList.remove('modal-open-blur');
+            }
+        }
+    </script>
+}

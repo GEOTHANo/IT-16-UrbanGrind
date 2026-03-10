@@ -7,9 +7,11 @@ using IT_15_UrbanGrind.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 
 namespace IT_15_UrbanGrind.Controllers
 {
+    [Authorize]
     public class RequestsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -44,11 +46,11 @@ namespace IT_15_UrbanGrind.Controllers
                 .ThenInclude(e => e.BranchNavigation)
                 .AsQueryable();
 
-            // Role-based filtering
             if (currentRole == "Manager")
             {
-                // Managers see employees from their branch
-                query = query.Where(r => r.User.Employee != null && r.User.Employee.Branch == currentBranch);
+                query = query.Where(r => r.UserID == currentUserId || 
+                                        (r.User.Employee != null && r.User.Employee.Branch == currentBranch && 
+                                         (r.User.Role == "Employee" || r.User.Role == "Staff" || r.User.Role == "Emp")));
                 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
@@ -58,7 +60,6 @@ namespace IT_15_UrbanGrind.Controllers
             }
             else if (currentRole == "Employee")
             {
-                // Employees see only their own
                 query = query.Where(r => r.UserID == currentUserId);
             }
             else // Admin/SuperAdmin
@@ -72,6 +73,7 @@ namespace IT_15_UrbanGrind.Controllers
                 {
                     if (roleFilter == "Manager") query = query.Where(u => u.User.Role == "Manager" || u.User.Role == "Mgr");
                     else if (roleFilter == "Employee") query = query.Where(u => u.User.Role == "Employee" || u.User.Role == "Staff" || u.User.Role == "Emp");
+                    else if (roleFilter == "Admin") query = query.Where(u => u.User.Role == "Admin");
                 }
                 if (branchFilter.HasValue && branchFilter > 0)
                 {
@@ -140,21 +142,50 @@ namespace IT_15_UrbanGrind.Controllers
             var check = CheckAccess("Admin", "Manager");
             if (check != null) return check;
 
-            var request = _context.Requests.Include(r => r.User).FirstOrDefault(r => r.RequestID == id);
+            var currentUserId = HttpContext.Session.GetInt32("UserID");
+            var currentRole = HttpContext.Session.GetString("Role");
+            var currentBranch = HttpContext.Session.GetInt32("BranchID");
+
+            var request = _context.Requests
+                .Include(r => r.User)
+                .ThenInclude(u => u.Employee)
+                .FirstOrDefault(r => r.RequestID == id);
+
             if (request != null)
             {
-                var processorId = HttpContext.Session.GetInt32("UserID");
+                // Manager specific restrictions
+                if (currentRole == "Manager")
+                {
+                    if (request.UserID == currentUserId)
+                    {
+                        TempData["Error"] = "You cannot approve or disapprove your own request.";
+                        return RedirectToAction("Index");
+                    }
+
+                    bool isEmployee = request.User?.Role == "Employee" || request.User?.Role == "Staff" || request.User?.Role == "Emp";
+                    if (!isEmployee)
+                    {
+                        TempData["Error"] = "Managers can only approve or disapprove Employee requests.";
+                        return RedirectToAction("Index");
+                    }
+
+                    if (request.User?.Employee?.Branch != currentBranch)
+                    {
+                        TempData["Error"] = "You can only process requests for employees in your assigned branch.";
+                        return RedirectToAction("Index");
+                    }
+                }
+
                 request.Status = status;
-                request.ProcessedBy = processorId;
+                request.ProcessedBy = currentUserId;
                 request.UpdatedAt = DateTime.Now;
 
                 _context.Requests.Update(request);
 
-                // Notification Logic
                 var notification = new Notification
                 {
                     UserID = request.UserID,
-                    SenderID = processorId,
+                    SenderID = currentUserId,
                     Type = "Alert",
                     Priority = status == "Approved" ? "Medium" : "High",
                     Title = $"Request {status}",

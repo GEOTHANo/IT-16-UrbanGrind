@@ -1,253 +1,456 @@
+@model dynamic
 @{
-    ViewData["Title"] = "Payroll";
+    bool isModal = ViewBag.IsModalRequest == true;
+    if (!isModal) {
+        ViewData["Title"] = "Payroll Management";
+    }
 }
 
-<div class="flex flex-col gap-6">
-    <!-- Header -->
-    <div class="flex justify-between items-center">
+@if (isModal)
+{
+    var m = Model as IT_15_UrbanGrind.ViewModels.PaymentConfirmationViewModel;
+    <div class="flex flex-col h-full">
+        <!-- Header -->
+        <div class="px-8 py-6 bg-gray-50 flex justify-between items-center border-b border-gray-100">
+            <div>
+                <h3 class="text-lg font-bold text-gray-800 uppercase tracking-tight">PAYROLL #@m.PayrollId.ToString("D4") - @m.EmployeeName?.ToUpper()</h3>
+                <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">@m.Position · @m.Branch</p>
+            </div>
+            <button onclick="closeDetailsModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
 
-        <button class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm">
-            <i class="bi bi-file-earmark-text"></i>
-            <span>Reports</span>
-        </button>
-    </div>
-
-    <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Payroll Calculator -->
-        <div class="lg:col-span-4 bg-gray-50 p-6 rounded-xl border border-gray-100">
-            <h3 class="text-lg font-bold text-gray-800 mb-6">Payroll Calculator</h3>
-            
-            <div class="space-y-5">
-                <!-- Payroll Period -->
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-2">Payroll Period</label>
-                    <div class="grid grid-cols-2 gap-3">
-                        <select class="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
-                            <option>October</option>
-                            <option>September</option>
-                            <option>August</option>
-                        </select>
-                        <select class="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
-                            <option>2023</option>
-                            <option>2022</option>
-                            <option>2021</option>
-                        </select>
+        <!-- Body -->
+        <div class="p-8 space-y-6 flex-grow overflow-y-auto">
+            <div>
+                <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">PAYROLL DETAILS</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-tight mb-1">Period</p>
+                        <p class="text-sm text-gray-700 font-semibold">@m.PeriodStart.ToString("MMMM d") - @m.PeriodEnd.ToString("MMMM d, yyyy")</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-tight mb-1">Created</p>
+                        <p class="text-sm text-gray-700 font-semibold">@m.CreatedAt.ToString("MMMM d, yyyy h:mm tt")</p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Select Employee -->
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-2">Select Employee</label>
-                    <select class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-400 bg-white focus:outline-none focus:border-[#3D4637]">
-                        <option>Select employee...</option>
-                        <option>Santos, Maria</option>
-                        <option>Reyes, John</option>
-                        <option>Garcia, Ana</option>
-                        <option>Lim, David</option>
-                    </select>
+            <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4">
+                <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">PAYMENT SUMMARY</h4>
+                
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500 font-medium">Total Hours</span>
+                    <span class="text-gray-800 font-bold">@m.TotalHours.ToString("N1") hours</span>
                 </div>
 
-                <!-- Base Salary -->
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-2">Base Salary (Monthly)</label>
-                    <input type="text" value="₱ 18,000.00" 
-                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-gray-100 focus:outline-none focus:border-[#3D4637]">
+                <div class="flex justify-between items-center py-4 border-y border-dashed border-gray-300">
+                    <span class="text-gray-500 font-medium text-sm">Gross Pay</span>
+                    <span class="text-2xl font-black text-gray-900">₱@m.GrossPay.ToString("N2")</span>
                 </div>
 
-                <!-- Sales Commission -->
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-2">Sales Commission</label>
+                <div class="flex justify-between items-center pt-2">
+                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">CURRENT STATUS</span>
+                    @{
+                        var statusColor = m.CurrentStatus switch {
+                            "Paid" => "text-green-600",
+                            "Pending" => "text-orange-600",
+                            "Processing" => "text-blue-600",
+                            "Draft" => "text-gray-500",
+                            _ => "text-gray-400"
+                        };
+                    }
                     <div class="flex items-center gap-2">
-                        <input type="text" value="0.00" 
-                               class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
-                        <span class="text-sm text-gray-500">PHP</span>
+                        <div class="w-2 h-2 rounded-full @(m.CurrentStatus == "Paid" ? "bg-green-600" : m.CurrentStatus == "Pending" ? "bg-orange-600" : "bg-blue-600")"></div>
+                        <span class="font-black text-xs uppercase @statusColor">@m.CurrentStatus</span>
                     </div>
                 </div>
+            </div>
 
-                <!-- Tax Deduction -->
+            <p class="text-[10px] text-gray-400 italic text-center leading-relaxed">
+                
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-8 py-6 bg-white border-t border-gray-100 flex justify-between items-center">
+            <button onclick="closeDetailsModal()" class="px-8 py-2 bg-[#DEE5D8] text-[#4B5346] rounded-full font-bold text-[16px] hover:bg-[#d1dac8] transition-all min-w-[100px]">CANCEL</button>
+
+            @if (m.CurrentStatus != "Paid")
+            {
+                <button onclick="confirmRemittance(@m.PayrollId, '@m.EmployeeName', '@m.GrossPay.ToString("N2")', '@m.PeriodStart.ToString("MMM d")-@m.PeriodEnd.ToString("M/d/yyyy")')" 
+                        class="bg-[#3D4637] text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-[#2c3328] transition-all shadow-md">
+                    CONFIRM PAYMENT
+                </button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    var m = Model as IT_15_UrbanGrind.ViewModels.PayrollManagementViewModel;
+    
+    <div class="flex flex-col gap-6">
+        <!-- Stats Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                    <i class="bi bi-cash-stack text-xl"></i>
+                </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-2">Tax Deduction (%)</label>
-                    <select class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-[#3D4637]">
-                        <option>None (0%)</option>
-                        <option>5%</option>
-                        <option>10%</option>
-                        <option>15%</option>
-                        <option>20%</option>
-                    </select>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Payable</p>
+                    <p class="text-xl font-bold text-gray-800">₱@m.TotalPayable.ToString("N2")</p>
                 </div>
-
-                <!-- Calculation Summary -->
-                <div class="bg-white p-4 rounded-lg border border-gray-200 space-y-2 mt-6">
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Gross Pay</span>
-                        <span class="text-gray-800 font-semibold">₱ 18,000.00</span>
-                    </div>
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Total Deductions</span>
-                        <span class="text-red-600 font-semibold">- ₱ 0.00</span>
-                    </div>
-                    <div class="border-t border-gray-200 pt-2 mt-2">
-                        <div class="flex justify-between">
-                            <span class="text-sm font-bold text-gray-800">Net Pay</span>
-                            <span class="text-lg font-bold text-gray-800">₱ 18,000.00</span>
-                        </div>
-                    </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                    <i class="bi bi-check2-circle text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Paid Records</p>
+                    <p class="text-xl font-bold text-gray-800">@m.PaidCount</p>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-600">
+                    <i class="bi bi-clock-history text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending/Processing</p>
+                    <p class="text-xl font-bold text-gray-800">@m.PendingCount</p>
                 </div>
             </div>
         </div>
 
-        <!-- Payroll History -->
-        <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-100">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold text-gray-800">Payroll History</h3>
-                    <select class="px-3 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-600 bg-white focus:outline-none focus:border-[#3D4637]">
-                        <option>Oct 2023</option>
-                        <option>Sep 2023</option>
-                        <option>Aug 2023</option>
-                    </select>
+        <!-- Uniform Filter Bar -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+            <form method="get" asp-action="Index" id="payrollFilterForm" class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+                <!-- Search Item -->
+                <div class="flex-1 relative">
+                    <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" name="search" value="@m.SearchQuery" placeholder="Search payroll ID or employee..." 
+                           class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all">
                 </div>
 
-                <!-- Search and Filter -->
-                <div class="flex gap-3">
-                    <div class="relative flex-1">
-                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                        <input type="text" placeholder="Search..." 
-                               class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637] text-gray-700 placeholder:text-gray-400">
+                <!-- Filter Group -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
+                        <select name="status" onchange="this.form.submit()" 
+                                class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                            <option value="">All Status</option>
+                            <option value="Paid" selected="@(m.SelectedStatus == "Paid")">Paid</option>
+                            <option value="Pending" selected="@(m.SelectedStatus == "Pending")">Pending</option>
+                            <option value="Processing" selected="@(m.SelectedStatus == "Processing")">Processing</option>
+                            <option value="Draft" selected="@(m.SelectedStatus == "Draft")">Draft</option>
+                        </select>
                     </div>
-                    <button class="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 bg-white hover:bg-gray-50 transition-colors flex items-center gap-1">
-                        <i class="bi bi-funnel text-xs"></i>
-                        <span>Filter</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Time:</span>
+                        <select name="dateRange" onchange="this.form.submit()" 
+                                class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                            <option value="All" selected="@(m.SelectedDateRange == "All")">All Time</option>
+                            <option value="Today" selected="@(m.SelectedDateRange == "Today")">Today</option>
+                            <option value="This Week" selected="@(m.SelectedDateRange == "This Week")">This Week</option>
+                            <option value="This Month" selected="@(m.SelectedDateRange == "This Month")">This Month</option>
+                            <option value="This Year" selected="@(m.SelectedDateRange == "This Year")">This Year</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="p-2 bg-[#3D4637] text-white rounded-full hover:bg-[#2c3328] transition-colors shadow-sm" title="Search">
+                        <i class="bi bi-search"></i>
                     </button>
                 </div>
-            </div>
+ 
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0">
+                    <button type="button" onclick="showDateRangeModal('payroll')" 
+                            class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-[#3D4637] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2c3328] transition-all shadow-sm">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        <span>Generate Report</span>
+                    </button>
+                    <a asp-action="Index" class="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shadow-sm" title="Clear Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
 
-            <!-- Table -->
+        <!-- Desktop Table -->
+        <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse min-w-[1000px]">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Employee</th>
-                            <th class="px-6 py-3">Period</th>
-                            <th class="px-6 py-3">Gross</th>
-                            <th class="px-6 py-3">Deductions</th>
-                            <th class="px-6 py-3">Net Pay</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                            <th class="px-6 py-4">Payroll ID</th>
+                            <th class="px-6 py-4">Employee</th>
+                            <th class="px-6 py-4">Period</th>
+                            <th class="px-6 py-4">Hours</th>
+                            <th class="px-6 py-4">Gross Pay</th>
+                            <th class="px-6 py-4">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        <!-- Row 1 -->
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-xs">
-                                        SM
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">Santos, Maria</p>
-                                        <p class="text-xs text-gray-500">Barista</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 1-15</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-semibold">₱9,500</td>
-                            <td class="px-6 py-4 text-sm text-red-600 font-medium">-₱475</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-bold">₱9,025</td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    Paid
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <button class="text-xs text-gray-600 hover:text-gray-800 transition-colors">View</button>
-                            </td>
-                        </tr>
-
-                        <!-- Row 2 -->
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
-                                        RJ
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">Reyes, John</p>
-                                        <p class="text-xs text-gray-500">Branch Manager</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 1-15</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-semibold">₱15,000</td>
-                            <td class="px-6 py-4 text-sm text-red-600 font-medium">-₱1,500</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-bold">₱13,500</td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    Paid
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <button class="text-xs text-gray-600 hover:text-gray-800 transition-colors">View</button>
-                            </td>
-                        </tr>
-
-                        <!-- Row 3 -->
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-xs">
-                                        GA
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">Garcia, Ana</p>
-                                        <p class="text-xs text-gray-500">Cashier</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 1-15</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-semibold">₱8,000</td>
-                            <td class="px-6 py-4 text-sm text-red-600 font-medium">-₱400</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-bold">₱7,600</td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                                    Unpaid
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <button class="text-xs text-gray-600 hover:text-gray-800 transition-colors">View</button>
-                            </td>
-                        </tr>
-
-                        <!-- Row 4 -->
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold text-xs">
-                                        LD
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">Lim, David</p>
-                                        <p class="text-xs text-gray-500">Barista</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-600 font-medium">Oct 1-15</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-semibold">₱9,200</td>
-                            <td class="px-6 py-4 text-sm text-red-600 font-medium">-₱460</td>
-                            <td class="px-6 py-4 text-sm text-gray-800 font-bold">₱8,740</td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    Paid
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <button class="text-xs text-gray-600 hover:text-gray-800 transition-colors">View</button>
-                            </td>
-                        </tr>
+                        @if (m.Payrolls != null && m.Payrolls.Any())
+                        {
+                            @foreach (var p in m.Payrolls)
+                            {
+                                <tr class="hover:bg-gray-50 transition-colors cursor-pointer" onclick="showDetails(@p.PayrollId)">
+                                    <td class="px-6 py-4 font-bold text-gray-700 text-sm">#@p.PayrollId.ToString("D4")</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-col">
+                                            <span class="font-semibold text-gray-800 text-sm">@p.EmployeeName</span>
+                                            <span class="text-xs text-gray-400">@p.Position · @p.Branch</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">@p.Period</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600 font-medium">@p.TotalHours.ToString("N1")</td>
+                                    <td class="px-6 py-4 text-sm font-bold text-gray-900">₱@p.GrossPay.ToString("N2")</td>
+                                    <td class="px-6 py-4">
+                                        @switch (p.PayStatus)
+                                        {
+                                            case "Paid":
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> Paid
+                                                </span>
+                                                break;
+                                            case "Pending":
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    <i class="bi bi-clock-fill me-1"></i> Pending
+                                                </span>
+                                                break;
+                                            case "Processing":
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                    <i class="bi bi-arrow-repeat me-1"></i> Processing
+                                                </span>
+                                                break;
+                                            case "Draft":
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                    <i class="bi bi-pencil-square me-1"></i> Draft
+                                                </span>
+                                                break;
+                                            default:
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-50 text-gray-400">@p.PayStatus</span>
+                                                break;
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="px-6 py-12 text-center text-gray-400 italic">
+                                    <i class="bi bi-cash-stack text-4xl mb-2 block"></i>
+                                    No transaction records found.
+                                </td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <!-- Mobile Cards -->
+        <div class="md:hidden space-y-4">
+            @if (m.Payrolls != null && m.Payrolls.Any())
+            {
+                @foreach (var p in m.Payrolls)
+                {
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100" onclick="showDetails(@p.PayrollId)">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Payroll #@p.PayrollId.ToString("D4")</p>
+                                <p class="font-bold text-gray-800">@p.EmployeeName</p>
+                                <p class="text-xs text-gray-500">@p.Position · @p.Branch</p>
+                            </div>
+                            @switch (p.PayStatus)
+                            {
+                                case "Paid":
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800">PAID</span>
+                                    break;
+                                case "Pending":
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-yellow-100 text-yellow-800">PENDING</span>
+                                    break;
+                                case "Processing":
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">PROCESSING</span>
+                                    break;
+                                default:
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600">@p.PayStatus.ToUpper()</span>
+                                    break;
+                            }
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 py-3 border-y border-gray-50 mb-3">
+                            <div>
+                                <span class="text-[10px] text-gray-400 block uppercase font-bold">Hours</span>
+                                <span class="text-sm font-semibold text-gray-700">@p.TotalHours.ToString("N1")</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 block uppercase font-bold">Gross Pay</span>
+                                <span class="text-sm font-bold text-gray-900">₱@p.GrossPay.ToString("N2")</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">@p.Period</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div> <!-- Closing main container -->
+
+    <!-- Modal containers only rendered for main page -->
+    <div id="payrollModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div id="payrollModalContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform scale-100 opacity-100 transition-all duration-300">
+            <!-- Partial content loaded here -->
+        </div>
     </div>
-</div>
+
+    <!-- Confirm Payment Modal -->
+    <div id="confirmPaymentModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white rounded-[20px] p-9 max-w-[520px] w-full mx-4 shadow-2xl transform scale-100 opacity-100 transition-all duration-300" id="confirmModalContent" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+            <div class="text-left">
+                <!-- Header -->
+                <div class="mb-5">
+                    <h3 class="text-[20px] font-bold text-gray-800 leading-tight">localhost:44307 says</h3>
+                </div>
+
+                <!-- Body -->
+                <div class="space-y-6">
+                    <p class="text-gray-700 text-[16px]">Confirm Payment</p>
+                    
+                    
+                    <div class="text-gray-700 text-[16px] space-y-1">
+                        <p>Employee: <span id="confirm_EmployeeName">--</span></p>
+                        <p>Amount: <span id="confirm_Amount">₱0.00</span></p>
+                        <p>Period: <span id="confirm_Period">--</span></p>
+                    </div>
+
+                   
+                </div>
+                
+                <!-- Footer Buttons -->
+                <div class="flex justify-end gap-3 pt-6 mt-4">
+                    <button id="finalConfirmBtn" 
+                            class="px-8 py-2 bg-[#4B5346] text-white rounded-full font-bold text-[16px] border-[3px] border-[#7D8876] hover:bg-[#3d453a] transition-all min-w-[100px]">
+                        OK
+                    </button>
+                    <button onclick="closeConfirmModal()" 
+                            class="px-8 py-2 bg-[#DEE5D8] text-[#4B5346] rounded-full font-bold text-[16px] hover:bg-[#d1dac8] transition-all min-w-[100px]">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="~/js/payroll_management.js" asp-append-version="true"></script>
+        <script>
+            // INLINE OVERRIDE TO BYPASS CACHE
+            async function showDetails(id) {
+                console.log("Showing Details for ID:", id);
+                const modal = document.getElementById('payrollModal');
+                const modalContent = document.getElementById('payrollModalContent');
+
+                modalContent.innerHTML = `
+                    <div class="p-16 text-center">
+                        <div class="inline-block w-8 h-8 border-4 border-[#3D4637] border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em]">ACCESSING LEDGER CORE...</p>
+                    </div>
+                `;
+                
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.classList.add('modal-open-blur');
+                
+                try {
+                    const response = await fetch(`/Payroll/GetPayrollDetails?id=${id}`);
+                    if (!response.ok) throw new Error("Server response not OK");
+                    const html = await response.text();
+                    modalContent.innerHTML = html;
+                } catch (error) {
+                    console.error("Ledger Retrieval Error", error);
+                    modalContent.innerHTML = `<div class="p-16 text-center text-red-600 font-bold uppercase tracking-widest text-xs">COMMUNICATION LINK FAILED<br><span class="text-[10px] font-normal mt-2 block">PLEASE REFRESH THE PAGE</span></div>`;
+                }
+            }
+
+            function closeDetailsModal() {
+                const modal = document.getElementById('payrollModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                
+                // Only remove blur if no other modals are open
+                const openModals = document.querySelectorAll('.fixed:not(.hidden)[id$="Modal"]');
+                if (openModals.length === 0) {
+                    document.body.classList.remove('modal-open-blur');
+                }
+            }
+
+            let currentRemitId = null;
+
+            async function confirmRemittance(id, name, amount, period) {
+                console.log("Confirming Remittance for ID:", id);
+                currentRemitId = id;
+                document.getElementById('confirm_EmployeeName').textContent = name;
+                document.getElementById('confirm_Amount').textContent = `₱${amount}`;
+                document.getElementById('confirm_Period').textContent = period;
+
+                const modal = document.getElementById('confirmPaymentModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.classList.add('modal-open-blur');
+                
+                document.getElementById('finalConfirmBtn').onclick = submitPayment;
+            }
+
+            function closeConfirmModal() {
+                const modal = document.getElementById('confirmPaymentModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                
+                // Only remove blur if no other modals are open
+                const openModals = document.querySelectorAll('.fixed:not(.hidden)[id$="Modal"]');
+                if (openModals.length === 0) {
+                    document.body.classList.remove('modal-open-blur');
+                }
+            }
+
+            async function submitPayment() {
+                if (!currentRemitId) return;
+                const btn = document.getElementById('finalConfirmBtn');
+                const originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = "PROCESSING...";
+
+                try {
+                    const response = await fetch('/Payroll/ConfirmPayment', {
+                        method: 'POST',
+                        body: new URLSearchParams({ payrollId: currentRemitId }),
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert(result.message || "Payment Failed");
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                    }
+                } catch (error) {
+                    console.error("Payment Sync Error", error);
+                    alert("NETWORK ERROR: COULD NOT VERIFY PAYMENT");
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            }
+        </script>
+        <style>
+            .animate-spin { animation: spin 1s linear infinite; }
+            @@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+            .payment-summary-box { background: #fcfcfc; border: 1px dashed #e2e8f0; }
+            .cursor-pointer { cursor: pointer; }
+        </style>
+    }
+}

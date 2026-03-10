@@ -1,0 +1,731 @@
+@model List<IT_15_UrbanGrind.Models.Branch>
+@{
+    ViewData["Title"] = "Store Management";
+    var totalStores = ViewBag.TotalStores ?? 0;
+    var activeStores = ViewBag.ActiveStores ?? 0;
+    var inactiveStores = ViewBag.InactiveStores ?? 0;
+    var totalEmployees = ViewBag.TotalEmployees ?? 0;
+    var availableManagers = ViewBag.AvailableManagers as List<IT_15_UrbanGrind.Models.Employee> ?? new List<IT_15_UrbanGrind.Models.Employee>();
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var statusFilter = ViewBag.StatusFilter as string ?? "Active";
+}
+
+<div class="flex flex-col gap-6">
+
+    
+    @if (TempData["Success"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+            @TempData["Error"]
+        </div>
+    }
+
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Total Stores</h5>
+            <h2 class="text-2xl font-bold text-gray-800">@totalStores</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Active Stores</h5>
+            <h2 class="text-2xl font-bold text-green-600">@activeStores</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Inactive Stores</h5>
+            <h2 class="text-2xl font-bold text-gray-500">@inactiveStores</h2>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <h5 class="text-xs font-medium text-gray-500 mb-1">Active Employees</h5>
+            <h2 class="text-2xl font-bold text-blue-600">@totalEmployees</h2>
+        </div>
+    </div>
+
+    
+    <!-- Uniform Filter Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+        <form method="get" asp-action="StoreManagement" id="filterForm" class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <!-- Search Item -->
+            <div class="flex-1 relative">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Search stores by name or address..." 
+                       class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all">
+            </div>
+
+            <!-- Filter Group -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
+                    <select name="statusFilter" onchange="this.form.submit()" 
+                            class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-[#3D4637] transition-all cursor-pointer">
+                        <option value="All Status" selected="@(statusFilter == "All Status")">All Status</option>
+                        <option value="Active" selected="@(statusFilter == "Active")">Active</option>
+                        <option value="Inactive" selected="@(statusFilter == "Inactive")">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 border-t lg:border-t-0 pt-3 lg:pt-0">
+                <button type="button" onclick="showDateRangeModal('stores')" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-50 transition-all shadow-sm">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span>Export</span>
+                </button>
+                <button type="button" onclick="openAddStoreModal()" 
+                        class="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-[#3D4637] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2c3328] transition-all shadow-sm">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Add Store</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full border-collapse text-left min-w-[900px]">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100">
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider sticky-col">Store Name</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Address</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Manager</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Status</th>
+                        <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var store in Model)
+                        {
+                            var statusColorClass = store.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-600 border-gray-200";
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-bold text-gray-800">@store.BranchName</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">@(store.Address ?? "N/A")</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                                             <i class="bi bi-person-fill text-gray-400 text-xs"></i>
+                                        </div>
+                                        <span class="text-sm text-gray-700">@(store.ManagerNavigation?.Employee?.FullName ?? "(Not Assigned)")</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="px-2.5 py-1 @statusColorClass rounded-full text-xs font-bold border">@store.Status</span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex justify-end gap-2 text-gray-400">
+                                        <button onclick="openEditStoreModal(@store.BranchID)" class="hover:text-gray-600 hover:bg-gray-100 transition-colors p-2 rounded-full border border-gray-100 shadow-sm" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @if (store.Status == "Active")
+                                        {
+                                            <button onclick="openDeactivateModal(@store.BranchID, '@store.BranchName')" class="hover:text-red-500 hover:bg-red-50 transition-colors p-2 rounded-full border border-gray-100 shadow-sm" title="Deactivate">
+                                                <i class="bi bi-slash-circle"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button onclick="openActivateModal(@store.BranchID, '@store.BranchName')" class="hover:text-green-600 hover:bg-green-50 transition-colors p-2 rounded-full border border-gray-100 shadow-sm" title="Restore">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                <i class="bi bi-shop text-4xl text-gray-300 mb-2"></i>
+                                <p>No stores found.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        
+        <div class="md:hidden space-y-4 p-4 bg-gray-50">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var store in Model)
+                {
+                    var statusColorClass = store.Status == "Active" ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-600 border-gray-200";
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <p class="font-bold text-gray-800 text-lg">@store.BranchName</p>
+                                <p class="text-xs text-gray-500">@(store.Address ?? "N/A")</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 @statusColorClass rounded-full text-xs font-bold border">@store.Status</span>
+                        </div>
+                        <div class="space-y-3 text-sm text-gray-600 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-500">Manager</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                                        <i class="bi bi-person-fill text-gray-400 text-xs"></i>
+                                    </div>
+                                    <span class="font-medium text-gray-700">@(store.ManagerNavigation?.Employee?.FullName ?? "(Not Assigned)")</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                            <button onclick="openEditStoreModal(@store.BranchID)" class="flex-1 px-3 py-2 border border-blue-200 bg-blue-50 rounded-full text-sm text-blue-700 font-medium hover:bg-blue-100 transition-colors">
+                                <i class="bi bi-pencil mr-2"></i> Edit
+                            </button>
+                            @if (store.Status == "Active")
+                            {
+                                <button onclick="openDeactivateModal(@store.BranchID, '@store.BranchName')" class="w-10 flex items-center justify-center border border-red-200 rounded-full text-sm text-red-500 hover:bg-red-50 transition-colors">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <button onclick="openActivateModal(@store.BranchID, '@store.BranchName')" class="w-10 flex items-center justify-center border border-green-200 rounded-full text-sm text-green-600 hover:bg-green-50 transition-colors">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center text-gray-500">
+                    <i class="bi bi-shop text-4xl text-gray-300 mb-2"></i>
+                    <p>No stores found.</p>
+                </div>
+            }
+        </div>
+    </div>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+    {
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mt-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="font-bold text-gray-800">Weather API Health Status</h3>
+                    <p class="text-xs text-gray-500 mt-1">Check connectivity and coordinate status across all branches.</p>
+                </div>
+                <button onclick="testWeatherAPI()" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-bold border border-blue-100 hover:bg-blue-100 transition-colors">
+                    <i class="bi bi-cpu"></i> Test API Connectivity
+                </button>
+            </div>
+
+            <div id="apiTestResults" class="hidden mb-6 p-4 bg-gray-50 rounded-lg border border-gray-100 text-sm"></div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="text-gray-400 border-b border-gray-50">
+                            <th class="pb-3 font-semibold uppercase tracking-wider">Branch</th>
+                            <th class="pb-3 font-semibold uppercase tracking-wider text-center">Has Coords?</th>
+                            <th class="pb-3 font-semibold uppercase tracking-wider text-center">Weather?</th>
+                            <th class="pb-3 font-semibold uppercase tracking-wider text-right">Last Sync</th>
+                            <th class="pb-3 font-semibold uppercase tracking-wider text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="branchWeatherStatus">
+                        <tr>
+                            <td colspan="5" class="py-10 text-center text-gray-400">
+                                <button onclick="loadBranchWeatherStatus()" class="text-[#3D4637] hover:underline font-bold">
+                                    Click to load weather status...
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<div id="addStoreModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        
+        <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-white font-bold text-lg tracking-wide uppercase">Add New Store</h3>
+            <button type="button" onclick="closeAddStoreModal()" class="text-white/80 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <form asp-action="CreateStore" method="post">
+            <div class="flex flex-col lg:flex-row">
+                
+                <div class="flex-1 p-6 lg:border-r border-gray-100">
+                    <div class="space-y-6">
+                        
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Manager & Store Link</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Manager (Employee)</label>
+                                    <select name="Manager" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                        <option value="">Select manager...</option>
+                                        @foreach (var manager in availableManagers)
+                                        {
+                                            <option value="@manager.EmployeeID">@manager.FullName</option>
+                                        }
+                                    </select>
+                                    <p class="text-[10px] text-gray-400 mt-1">Assign an existing employee to manage this store.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Store Details</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Branch Name <span class="text-red-500">*</span></label>
+                                    <input type="text" name="BranchName" required placeholder="e.g. Matina Branch" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                                </div>
+                                 <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Address <span class="text-red-500">*</span></label>
+                                    <input type="text" name="Address" id="addAddress" required placeholder="Street, city, region" 
+                                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"
+                                           onblur="geocodeAddress(this.value, 'addLat', 'addLon', 'addGeoStatus')">
+                                    <input type="hidden" name="Latitude"  id="addLat">
+                                    <input type="hidden" name="Longitude" id="addLon">
+                                    <div id="addGeoStatus" class="mt-1 text-[11px]"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Status</h4>
+                             <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-2">Store status</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                                        <input type="radio" name="Status" value="Active" checked class="text-[#3D4637] focus:ring-[#3D4637]">
+                                        Active
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                                        <input type="radio" name="Status" value="Inactive" class="text-[#3D4637] focus:ring-[#3D4637]">
+                                        Inactive
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <!-- MAP PICKER SIDEBAR -->
+                <div class="w-full lg:w-96 bg-gray-50/50 p-4 space-y-3 border-t lg:border-t-0 lg:border-l border-gray-100">
+                    <div>
+                        <h5 class="text-xs font-bold text-gray-500 uppercase mb-1 flex items-center gap-1.5">
+                            <i class="bi bi-geo-alt-fill text-[#3D4637]"></i> Pin Location on Map
+                        </h5>
+                        <p class="text-[10px] text-gray-400 mb-2">Click the map to drop a pin, or type an address above to auto-center.</p>
+                        <div id="addMap" style="height:300px;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;z-index:1;"></div>
+                        <p class="text-[10px] text-gray-500 mt-1.5" id="addMapCoordDisplay">No pin set yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="closeAddStoreModal()" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-full text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Save Store</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editStoreModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        
+        <div class="bg-[#3D4637] px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h3 class="text-white font-bold text-lg tracking-wide uppercase">Edit Store</h3>
+            <button type="button" onclick="closeEditStoreModal()" class="text-white/80 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <form asp-action="UpdateStore" method="post" id="editStoreForm">
+            <input type="hidden" name="BranchID" id="editBranchId">
+            <div class="p-6">
+                <div class="space-y-6">
+                    
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-4">Store Details</h4>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Branch Name <span class="text-red-500">*</span></label>
+                                <input type="text" name="BranchName" id="editBranchName" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address <span class="text-red-500">*</span></label>
+                                <input type="text" name="Address" id="editAddress" required 
+                                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#3D4637]"
+                                       onblur="geocodeAndUpdateMap(this.value, 'editLat', 'editLon', 'editGeoStatus', editMap, editMarker)">
+                                <input type="hidden" name="Latitude"  id="editLat">
+                                <input type="hidden" name="Longitude" id="editLon">
+                                <div id="editGeoStatus" class="mt-1 text-[11px]"></div>
+                            </div>
+                            <!-- Edit Modal Map Picker -->
+                            <div>
+                                <p class="text-xs font-bold text-gray-500 uppercase mb-1 flex items-center gap-1.5">
+                                    <i class="bi bi-geo-alt-fill text-[#3D4637]"></i> Pin Location on Map
+                                </p>
+                                <p class="text-[10px] text-gray-400 mb-2">Click map to move pin to exact location.</p>
+                                <div id="editMap" style="height:260px;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;z-index:1;"></div>
+                                <p class="text-[10px] text-gray-500 mt-1.5" id="editMapCoordDisplay">--</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Manager</label>
+                                <select name="Manager" id="editManager" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                    <option value="">Select manager...</option>
+                                    @foreach (var manager in availableManagers)
+                                    {
+                                        <option value="@manager.EmployeeID">@manager.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
+                                <select name="Status" id="editStatus" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#3D4637]">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 rounded-b-xl border-t border-gray-100 sticky bottom-0">
+                <button type="button" onclick="closeEditStoreModal()" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-[#3D4637] text-white rounded-full text-sm font-medium hover:bg-[#2c3328] shadow-sm transition-colors">Update Store</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="deactivateModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <i class="bi bi-exclamation-triangle text-red-600"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Deactivate Store</h3>
+            <p class="text-sm text-gray-600 text-center mb-6">
+                Are you sure you want to deactivate <strong id="deactivateStoreName"></strong>?
+                This branch will be moved to the Inactive list.
+            </p>
+            <form asp-action="DeactivateStore" method="post">
+                <input type="hidden" name="id" id="deactivateStoreId">
+                <div class="flex gap-3">
+                    <button type="button" onclick="window.toggleModal('deactivateModal')" class="flex-1 px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-full text-sm font-medium hover:bg-red-700 transition-colors">Deactivate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="activateModal" class="fixed inset-0 bg-black/60 z-[5000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
+                <i class="bi bi-check-circle text-green-600"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Activate Store</h3>
+            <p class="text-sm text-gray-600 text-center mb-6">
+                Are you sure you want to activate <strong id="activateStoreName"></strong>?
+                This branch will be moved to the Active list.
+            </p>
+            <form asp-action="ActivateStore" method="post">
+                <input type="hidden" name="id" id="activateStoreId">
+                <div class="flex gap-3">
+                    <button type="button" onclick="window.toggleModal('activateModal')" class="flex-1 px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-full text-sm font-medium hover:bg-green-700 transition-colors">Activate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // ── Leaflet map instances ────────────────────────────────────────────────
+    let addMap, addMarker;
+    let editMap, editMarker;
+    const DAVAO = [7.0731, 125.6128]; // Default center: Davao City
+
+    function initAddMap() {
+        if (addMap) { addMap.remove(); }
+        addMap = L.map('addMap').setView(DAVAO, 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(addMap);
+
+        addMap.on('click', function(e) {
+            placeMarker(e.latlng.lat, e.latlng.lng, 'addLat', 'addLon', 'addGeoStatus',
+                        'addAddress', 'addMapCoordDisplay', addMap,
+                        function(m) { addMarker = m; });
+        });
+    }
+
+    function initEditMap(lat, lon) {
+        if (editMap) { editMap.remove(); }
+        const center = (lat && lon) ? [lat, lon] : DAVAO;
+        editMap = L.map('editMap').setView(center, 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(editMap);
+
+        if (lat && lon) {
+            editMarker = L.marker([lat, lon], { draggable: true }).addTo(editMap);
+            editMarker.on('dragend', function() {
+                const pos = editMarker.getLatLng();
+                updateCoordFields(pos.lat, pos.lng, 'editLat', 'editLon', 'editMapCoordDisplay');
+                reverseGeocode(pos.lat, pos.lng, 'editAddress', 'editGeoStatus');
+            });
+        }
+
+        editMap.on('click', function(e) {
+            placeMarker(e.latlng.lat, e.latlng.lng, 'editLat', 'editLon', 'editGeoStatus',
+                        'editAddress', 'editMapCoordDisplay', editMap,
+                        function(m) { editMarker = m; });
+        });
+    }
+
+    // Drop / move a marker and reverse-geocode the address
+    function placeMarker(lat, lon, latId, lonId, statusId, addrId, coordDisplayId, map, setMarkerFn) {
+        if (window[latId + '_marker']) {
+            map.removeLayer(window[latId + '_marker']);
+        }
+        const marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+        window[latId + '_marker'] = marker;
+        setMarkerFn(marker);
+
+        marker.on('dragend', function() {
+            const pos = marker.getLatLng();
+            updateCoordFields(pos.lat, pos.lng, latId, lonId, coordDisplayId);
+            reverseGeocode(pos.lat, pos.lng, addrId, statusId);
+        });
+
+        updateCoordFields(lat, lon, latId, lonId, coordDisplayId);
+        reverseGeocode(lat, lon, addrId, statusId);
+        map.setView([lat, lon], 17);
+    }
+
+    function updateCoordFields(lat, lon, latId, lonId, displayId) {
+        document.getElementById(latId).value = lat.toFixed(8);
+        document.getElementById(lonId).value = lon.toFixed(8);
+        if (displayId) {
+            document.getElementById(displayId).textContent =
+                `Pinned: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        }
+    }
+
+    // Reverse geocode: coordinates → address string (Nominatim)
+    async function reverseGeocode(lat, lon, addrFieldId, statusId) {
+        try {
+            const res = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,
+                { headers: { 'Accept-Language': 'en' } }
+            );
+            const data = await res.json();
+            if (data.display_name) {
+                document.getElementById(addrFieldId).value = data.display_name;
+                document.getElementById(statusId).innerHTML =
+                    '<span class="text-green-600 font-semibold">✓ Location pinned — address auto-filled.</span>';
+            }
+        } catch { /* silent fail — coordinates still saved */ }
+    }
+
+    // Forward geocode: address → coordinates, then move the map
+    async function geocodeAndUpdateMap(address, latId, lonId, statusId, map, markerRef) {
+        if (!address || address.trim().length < 5) return;
+        const statusEl = document.getElementById(statusId);
+        statusEl.innerHTML = '<span class="text-blue-500">📍 Fetching coordinates...</span>';
+        try {
+            const res = await fetch(`/Location/GetCoordinates?address=${encodeURIComponent(address)}`);
+            const data = await res.json();
+            if (data.success) {
+                const lat = parseFloat(data.latitude);
+                const lon = parseFloat(data.longitude);
+                document.getElementById(latId).value = lat.toFixed(8);
+                document.getElementById(lonId).value = lon.toFixed(8);
+                statusEl.innerHTML = `<span class="text-green-600 font-semibold">✓ Coordinates found — weather enabled.</span>`;
+                if (map) {
+                    map.setView([lat, lon], 17);
+                    if (markerRef) map.removeLayer(markerRef);
+                    // drop a new marker by simulating a click event internally
+                    const newMarker = L.marker([lat, lon], { draggable: true }).addTo(map);
+                    const displayId = (latId === 'addLat') ? 'addMapCoordDisplay' : 'editMapCoordDisplay';
+                    const addrId   = (latId === 'addLat') ? 'addAddress' : 'editAddress';
+                    newMarker.on('dragend', function() {
+                        const pos = newMarker.getLatLng();
+                        updateCoordFields(pos.lat, pos.lng, latId, lonId, displayId);
+                        reverseGeocode(pos.lat, pos.lng, addrId, statusId);
+                    });
+                    document.getElementById(displayId).textContent =
+                        `Pinned: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                }
+            } else {
+                statusEl.innerHTML = '<span class="text-amber-500">⚠ Address not found on map. Try clicking the map to pin manually.</span>';
+            }
+        } catch {
+            statusEl.innerHTML = '<span class="text-red-500">✗ Could not reach geocoding service.</span>';
+        }
+    }
+
+    // Legacy wrapper for onblur without a map instance
+    async function geocodeAddress(address, latId, lonId, statusId) {
+        const map = (latId === 'addLat') ? addMap : editMap;
+        const markerRef = (latId === 'addLat') ? addMarker : editMarker;
+        await geocodeAndUpdateMap(address, latId, lonId, statusId, map, markerRef);
+    }
+
+    // ── Modal helpers ───────────────────────────────────────────────────────
+    function openAddStoreModal() {
+        window.toggleModal('addStoreModal');
+        // Reset form
+        const form = document.querySelector('#addStoreModal form');
+        if (form) form.reset();
+        const geoEl = document.getElementById('addGeoStatus');
+        if (geoEl) geoEl.innerHTML = '';
+        
+        // Init map after display flex applies
+        setTimeout(() => {
+            initAddMap();
+            document.getElementById('addMapCoordDisplay').textContent = "No pin set yet.";
+        }, 150);
+    }
+
+    function closeAddStoreModal() {
+        window.toggleModal('addStoreModal');
+    }
+
+    function closeEditStoreModal() {
+        window.toggleModal('editStoreModal');
+    }
+
+    function openEditStoreModal(id) {
+        fetch(`/Settings/GetStore/${id}`)
+            .then(async r => {
+                if (!r.ok) {
+                    const errBody = await r.json().catch(() => ({ error: r.statusText }));
+                    throw new Error(errBody.error || errBody.inner || r.statusText);
+                }
+                return r.json();
+            })
+            .then(data => {
+                document.getElementById('editBranchId').value    = data.branchID;
+                document.getElementById('editBranchName').value  = data.branchName;
+                document.getElementById('editAddress').value     = data.address;
+                document.getElementById('editLat').value         = data.latitude  || '';
+                document.getElementById('editLon').value         = data.longitude || '';
+                document.getElementById('editManager').value     = data.manager   || '';
+                document.getElementById('editStatus').value      = data.status;
+
+                const geoEl = document.getElementById('editGeoStatus');
+                if (data.latitude && data.longitude) {
+                    geoEl.innerHTML = `<span class="text-green-600 font-semibold">✓ Pinned (${parseFloat(data.latitude).toFixed(4)}, ${parseFloat(data.longitude).toFixed(4)})</span>`;
+                } else {
+                    geoEl.innerHTML = '<span class="text-amber-500">⚠ No pin yet — click the map or type an address.</span>';
+                }
+
+                // Show modal then init map
+                window.toggleModal('editStoreModal');
+                setTimeout(() => {
+                    const lat = parseFloat(data.latitude) || null;
+                    const lon = parseFloat(data.longitude) || null;
+                    initEditMap(lat, lon);
+                    if (lat && lon) {
+                        document.getElementById('editMapCoordDisplay').textContent =
+                            `Pinned: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                    }
+                }, 150);
+            })
+            .catch(err => alert('Error fetching store data:\n\n' + err.message));
+    }
+
+    function openDeactivateModal(id, name) {
+        document.getElementById('deactivateStoreId').value = id;
+        document.getElementById('deactivateStoreName').innerText = name;
+        const m = document.getElementById('deactivateModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function openActivateModal(id, name) {
+        document.getElementById('activateStoreId').value = id;
+        document.getElementById('activateStoreName').innerText = name;
+        const m = document.getElementById('activateModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function testWeatherAPI() {
+        const resultsEl = document.getElementById('apiTestResults');
+        resultsEl.innerHTML = '<div class="flex items-center gap-2"><div class="w-4 h-4 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div> Running diagnostics...</div>';
+        resultsEl.classList.remove('hidden');
+        
+        $.get('/Weather/TestWeatherAPI', function(response) {
+            let html = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">';
+            if (response.success) {
+                for (let key in response.data) {
+                    const val = response.data[key];
+                    const statusClass = (val === true || (typeof val === 'string' && !val.includes('0/'))) ? 'text-green-600' : 'text-amber-600';
+                    html += `<div class="flex justify-between border-b border-gray-100 pb-1">
+                                <span class="text-gray-500">${key.replace(/_/g, ' ')}:</span>
+                                <span class="font-bold ${statusClass}">${val}</span>
+                             </div>`;
+                }
+            } else {
+                html += `<div class="text-red-500">Error: ${response.error}</div>`;
+            }
+            html += '</div>';
+            resultsEl.innerHTML = html;
+        });
+    }
+
+    function loadBranchWeatherStatus() {
+        const tbody = document.getElementById('branchWeatherStatus');
+        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-gray-400"><div class="inline-block w-5 h-5 border-2 border-gray-200 border-t-[#3D4637] rounded-full animate-spin mr-2"></div> Fetching status...</td></tr>';
+        
+        $.get('/Weather/GetAllBranchesWeather', function(data) {
+            if (data.error) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-red-500">Error: ${data.error}</td></tr>`;
+                return;
+            }
+            
+            let html = '';
+            data.forEach(item => {
+                const b = item.branch;
+                const w = item.weather;
+                const hasCoords = b.latitude && b.longitude;
+                
+                html += `<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                    <td class="py-3 font-medium text-gray-800">${b.branchName}</td>
+                    <td class="py-3 text-center">${hasCoords ? '✅' : '❌'}</td>
+                    <td class="py-3 text-center">${w ? '✅' : '❌'}</td>
+                    <td class="py-3 text-right text-[10px] text-gray-400">${w ? new Date(w.lastUpdated).toLocaleString() : 'Never'}</td>
+                    <td class="py-3 text-right">
+                        <button onclick="openEditStoreModal(${b.branchID})" class="text-xs text-[#3D4637] hover:underline">Fix</button>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        });
+    }
+</script>

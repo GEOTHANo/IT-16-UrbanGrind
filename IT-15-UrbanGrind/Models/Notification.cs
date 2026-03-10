@@ -50,6 +50,6 @@ namespace IT_15_UrbanGrind.Models
 
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
-        public bool IsActive { get; set; } = true;
+        public bool? IsActive { get; set; } = true;
     }
 }

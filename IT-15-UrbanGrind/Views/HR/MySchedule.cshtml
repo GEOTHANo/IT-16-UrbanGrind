@@ -1,0 +1,159 @@
+@model List<IT_15_UrbanGrind.Models.Schedule>
+@{
+    ViewData["Title"] = "My Schedule";
+    var attendances = ViewBag.Attendances as List<IT_15_UrbanGrind.Models.Attendance> ?? new List<IT_15_UrbanGrind.Models.Attendance>();
+    var weekStart = (DateTime)ViewBag.WeekStart;
+    var weekEnd = (DateTime)ViewBag.WeekEnd;
+    var fullName = ViewBag.EmployeeFullName as string;
+    var branchName = ViewBag.EmployeeBranch as string;
+}
+
+<div class="flex flex-col gap-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">My Weekly Schedule</h1>
+            <p class="text-sm text-gray-500 mt-1">
+                <span class="font-semibold text-[#3D4637]">@fullName</span> • @branchName
+            </p>
+        </div>
+        <div class="bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm flex items-center gap-3">
+            <i class="bi bi-calendar3 text-[#3D4637]"></i>
+            <span class="text-sm font-bold text-gray-700">@weekStart.ToString("MMMM dd") - @weekEnd.ToString("MMMM dd, yyyy")</span>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-50 bg-gray-50/30">
+            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                <i class="bi bi-clock-history"></i> Schedule Details
+            </h3>
+        </div>
+        
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-7 gap-4">
+                @for (int i = 0; i < 7; i++)
+                {
+                    var currentDay = weekStart.AddDays(i);
+                    var daySchedule = Model.FirstOrDefault(s => s.ScheduleDate.Date == currentDay.Date);
+                    var isToday = currentDay.Date == DateTime.Today;
+                    var dayName = currentDay.ToString("ddd");
+                    var dateStr = currentDay.ToString("MMM dd");
+
+                    <div class="flex flex-col h-full">
+                        <div class="text-center mb-3">
+                            <p class="text-xs font-bold @(isToday ? "text-[#3D4637]" : "text-gray-400") uppercase tracking-widest">@dayName</p>
+                            <p class="text-sm font-bold @(isToday ? "text-gray-900" : "text-gray-600")">@dateStr</p>
+                        </div>
+
+                        <div class="flex-1 min-h-[140px] rounded-xl border-2 @(isToday ? "border-[#3D4637] bg-green-50/30" : "border-gray-50 bg-gray-50/50") p-3 flex flex-col transition-all duration-200">
+                            @if (daySchedule != null)
+                            {
+                                var attendance = attendances.FirstOrDefault(a => a.ScheduleID == daySchedule.ScheduleID);
+                                
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#3D4637] mb-2 uppercase tracking-tighter">
+                                        <i class="bi bi- briefcase-fill"></i> @daySchedule.User?.Employee?.BranchName
+                                    </div>
+                                    <p class="text-xs font-bold text-gray-800 mb-1">
+                                        @DateTime.Today.Add(daySchedule.TimeStart).ToString("hh:mm tt")
+                                    </p>
+                                    <p class="text-xs font-bold text-gray-800 mb-3">
+                                        @DateTime.Today.Add(daySchedule.TimeOut).ToString("hh:mm tt")
+                                    </p>
+                                    
+                                    @if (attendance != null)
+                                    {
+                                        <div class="mt-auto pt-2 border-t border-gray-100 space-y-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-[9px] text-gray-400 font-bold">IN</span>
+                                                <span class="text-[9px] font-bold @(attendance.StatusStart == "Late" ? "text-red-500" : "text-green-600")">@attendance.StatusStart.ToUpper()</span>
+                                            </div>
+                                            @if (attendance.StatusEnd != null)
+                                            {
+                                                <div class="flex justify-between items-center">
+                                                    <span class="text-[9px] text-gray-400 font-bold">OUT</span>
+                                                    <span class="text-[9px] font-bold @(attendance.StatusEnd == "Early" ? "text-orange-500" : attendance.StatusEnd == "Overtime" ? "text-purple-600" : "text-green-600")">@attendance.StatusEnd.ToUpper()</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                
+                                <div class="mt-2">
+                                    @if (attendance != null && attendance.TimeOut != null)
+                                    {
+                                        <span class="block text-center text-[10px] font-black bg-blue-100 text-blue-700 py-1 rounded-full uppercase">Done</span>
+                                    }
+                                    else if (isToday)
+                                    {
+                                        <span class="block text-center text-[10px] font-black bg-[#3D4637] text-white py-1 rounded-full uppercase animate-pulse">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="block text-center text-[10px] font-black bg-gray-200 text-gray-500 py-1 rounded-full uppercase">Planned</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="flex-1 flex items-center justify-center opacity-40">
+                                    <div class="text-center">
+                                        <i class="bi bi-moon-stars text-2xl text-gray-300 block mb-1"></i>
+                                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Off</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 border-t border-gray-100">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-green-100 border border-green-300"></div>
+                        <span class="text-xs text-gray-500 font-medium">On Time</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-100 border border-red-300"></div>
+                        <span class="text-xs text-gray-500 font-medium">Late</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-orange-100 border border-orange-300"></div>
+                        <span class="text-xs text-gray-500 font-medium">Early Out</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 italic">
+                    <i class="bi bi-info-circle mr-1"></i> Your schedule is automatically updated by your Manager.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notes section if any shift has notes -->
+    @{
+        var shiftsWithNotes = Model.Where(s => !string.IsNullOrEmpty(s.Notes)).ToList();
+        if (shiftsWithNotes.Any())
+        {
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="bi bi-journal-text"></i> Shift Notes
+                </h3>
+                <div class="space-y-3">
+                    @foreach (var shift in shiftsWithNotes.OrderBy(s => s.ScheduleDate))
+                    {
+                        <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="text-center min-w-[60px] border-r border-gray-200 pr-4">
+                                <p class="text-xs font-bold text-[#3D4637]">@shift.ScheduleDate.ToString("ddd")</p>
+                                <p class="text-[10px] text-gray-400 uppercase">@shift.ScheduleDate.ToString("MMM dd")</p>
+                            </div>
+                            <p class="text-sm text-gray-600 italic">"@shift.Notes"</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

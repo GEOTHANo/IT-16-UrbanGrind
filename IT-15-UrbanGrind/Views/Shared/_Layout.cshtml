@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - UrbanGrind</title>
+    <title>UrbanGrind</title>
+    <link rel="icon" type="image/png" href="/images/ugmmLogo.png" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
@@ -122,24 +123,24 @@
 
     <div class="flex min-h-screen">
 
-        <!-- ============ SIDEBAR ============ -->
+        
         <nav id="sidebar"
              class="w-[250px] min-h-screen bg-sidebar fixed top-0 left-0 bottom-0 z-[1050]
                     flex flex-col transition-transform duration-300 ease-in-out
                     overflow-y-auto overflow-x-hidden
                     -translate-x-full md:translate-x-0">
 
-            <!-- Brand -->
+            
             <div class="px-6 pt-6 pb-5 border-b border-white/[0.08]">
                 <span class="text-xl font-extrabold text-white tracking-widest uppercase italic">
                     URBANGRIND
                 </span>
             </div>
 
-            <!-- Nav Items -->
+            
             <ul class="list-none p-0 m-0 py-3 flex-1" style="padding-left:0;">
 
-                <!-- Dashboard -->
+                
                 @{
                     var isDashboard = currentAction == "Index" || 
                                       currentAction == "Dashboard" ||
@@ -169,7 +170,7 @@
                     }
                 </li>
 
-                <!-- HR (dropdown) -->
+                
                 @if (showHR)
                 {
                     var isPayrollHome = currentController == "Home" && currentAction == "Payroll";
@@ -217,9 +218,9 @@
                             {
                                 var isPayrollActive = currentController == "Payroll" || (currentController == "Home" && currentAction == "Payroll");
                                 <li>
-                                    <a href="@Url.Action("Payroll", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
-                                       style="padding-left:52px; color:@(isPayrollActive ? "#ffffff" : "#c8cdc4"); opacity:@(isPayrollActive ? "1" : "0.85"); background-color:@(isPayrollActive ? "rgba(255,255,255,0.12)" : "");"
-                                       @(isPayrollActive ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                    <a href="@Url.Action("Index", "Payroll")" class="flex items-center gap-3 pr-4 py-2 no-underline text-[0.85rem] font-medium rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentController == "Payroll" ? "#ffffff" : "#c8cdc4"); opacity:@(currentController == "Payroll" ? "1" : "0.85"); background-color:@(currentController == "Payroll" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentController == "Payroll" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
                                         <i class="bi bi-cash-stack text-sm flex-shrink-0"></i>
                                         Payroll
                                     </a>
@@ -240,7 +241,7 @@
                     </li>
                 }
 
-                <!-- Inventory (dropdown) -->
+                
                 @if (showInventory)
                 {
                     var isInventoryPage = currentController == "Inventory" && (currentAction == "Supplier" || currentAction == "InventoryItems");
@@ -287,7 +288,7 @@
                     </li>
                 }
 
-                <!-- Requests -->
+                
                 @if (showRequests)
                 {
                     var isRequests = currentAction == "Index" && currentController == "Requests";
@@ -308,7 +309,7 @@
                     </li>
                 }
 
-                <!-- Notifications -->
+                
                 @if (showNotifications)
                 {
                     var isNotifications = (currentController == "Notifications") || (currentController == "Home" && currentAction == "Notifications");
@@ -329,7 +330,7 @@
                     </li>
                 }
 
-                <!-- Settings (dropdown) -->
+                
                 @if (showSettings)
                 {
                     var isUserManagement = currentController == "UserManagement" || (currentController == "Home" && currentAction == "UserManagement");
@@ -356,10 +357,12 @@
                             @if (showUserManagement)
                             {
                                 <li>
-                                    <a href="@Url.Action("UserManagement", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline
-                                                      text-[0.85rem] rounded-lg transition-all duration-200"
-                                       style="padding-left:52px; color:@(isUserManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isUserManagement ? "1" : "0.85"); background-color:@(isUserManagement ? "rgba(255,255,255,0.12)" : "");"
-                                       @(isUserManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                    <a href="/Settings/UserManagement" 
+                                       title="User Management (DEBUG)"
+                                       class="flex items-center gap-3 pr-4 py-2 no-underline
+                                                       text-[0.85rem] rounded-lg transition-all duration-200"
+                                       style="padding-left:52px; color:@(currentAction == "UserManagement" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "UserManagement" ? "1" : "0.85"); background-color:@(currentAction == "UserManagement" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "UserManagement" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
                                         <i class="bi bi-person-gear text-sm flex-shrink-0"></i>
                                         User Management
                                     </a>
@@ -368,10 +371,10 @@
                             @if (showStoreManagement)
                             {
                                 <li>
-                                    <a href="@Url.Action("Index", "StoreManagement")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                    <a href="@Url.Action("StoreManagement", "StoreManagement")" class="flex items-center gap-3 pr-4 py-2 no-underline
                                                       text-[0.85rem] rounded-lg transition-all duration-200"
-                                       style="padding-left:52px; color:@(isStoreManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isStoreManagement ? "1" : "0.85"); background-color:@(isStoreManagement ? "rgba(255,255,255,0.12)" : "");"
-                                       @(isStoreManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                       style="padding-left:52px; color:@(currentAction == "StoreManagement" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "StoreManagement" ? "1" : "0.85"); background-color:@(currentAction == "StoreManagement" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "StoreManagement" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
                                         <i class="bi bi-shop text-sm flex-shrink-0"></i>
                                         Store Management
                                     </a>
@@ -380,10 +383,10 @@
                             @if (showUserLogs)
                             {
                                 <li>
-                                    <a href="@Url.Action("Index", "UserLogs")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                    <a href="@Url.Action("UserLogs", "UserLogs")" class="flex items-center gap-3 pr-4 py-2 no-underline
                                                       text-[0.85rem] rounded-lg transition-all duration-200"
-                                       style="padding-left:52px; color:@(isUserLogs ? "#ffffff" : "#c8cdc4"); opacity:@(isUserLogs ? "1" : "0.85"); background-color:@(isUserLogs ? "rgba(255,255,255,0.12)" : "");"
-                                       @(isUserLogs ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                       style="padding-left:52px; color:@(currentAction == "UserLogs" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "UserLogs" ? "1" : "0.85"); background-color:@(currentAction == "UserLogs" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "UserLogs" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
                                         <i class="bi bi-journal-text text-sm flex-shrink-0"></i>
                                         User Logs
                                     </a>
@@ -393,10 +396,10 @@
                             @if (showSalesManagement)
                             {
                                 <li>
-                                    <a href="@Url.Action("SalesManagement", "Home")" class="flex items-center gap-3 pr-4 py-2 no-underline
+                                    <a href="@Url.Action("SalesManagement", "SalesManagement")" class="flex items-center gap-3 pr-4 py-2 no-underline
                                                       text-[0.85rem] rounded-lg transition-all duration-200"
-                                       style="padding-left:52px; color:@(isSalesManagement ? "#ffffff" : "#c8cdc4"); opacity:@(isSalesManagement ? "1" : "0.85"); background-color:@(isSalesManagement ? "rgba(255,255,255,0.12)" : "");"
-                                       @(isSalesManagement ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
+                                       style="padding-left:52px; color:@(currentAction == "SalesManagement" ? "#ffffff" : "#c8cdc4"); opacity:@(currentAction == "SalesManagement" ? "1" : "0.85"); background-color:@(currentAction == "SalesManagement" ? "rgba(255,255,255,0.12)" : "");"
+                                       @(currentAction == "SalesManagement" ? "" : "onmouseover=\"this.style.opacity='1'; this.style.color='#ffffff'; this.style.backgroundColor='rgba(255,255,255,0.08)';\" onmouseout=\"this.style.opacity='0.85'; this.style.color='#c8cdc4'; this.style.backgroundColor='';\"")>
                                         <i class="bi bi-graph-up-arrow text-sm flex-shrink-0"></i>
                                         Sales Management
                                     </a>
@@ -409,12 +412,12 @@
             </ul>
         </nav>
 
-        <!-- ============ MAIN CONTENT ============ -->
+        
         <div class="flex-1 md:ml-[250px] min-h-screen flex flex-col">
-            <!-- Top Bar -->
+            
             <header class="min-h-[60px] bg-white border-b border-gray-200 flex items-center justify-between px-3 sm:px-6
                            sticky top-0 z-[1000] shadow-sm">
-                <!-- Left: Mobile Toggle & Page Title -->
+                
                 <div class="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
                     <button id="sidebarToggle" type="button"
                             class="md:hidden bg-transparent border-none text-2xl text-gray-700
@@ -427,40 +430,30 @@
                     </div>
                 </div>
 
-                <!-- Right: Actions -->
+                
                 <div class="flex items-center gap-2 sm:gap-4 md:gap-6 flex-shrink-0">
-                    <!-- Stores Dropdown -->
-                    @if (isSuperAdmin || isAdmin)
-                    {
-                        <div class="relative hidden sm:block">
-                            <button class="flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-md text-sm text-gray-700 hover:bg-gray-50 bg-white transition-colors">
-                                <span class="hidden md:inline">All Stores</span>
-                                <span class="md:hidden">Stores</span>
-                                <i class="bi bi-chevron-down text-xs opacity-60"></i>
-                            </button>
-                        </div>
-                    }
+                    
 
-                    <!-- Notification -->
+
+                    
                     <div class="relative cursor-pointer text-gray-500 hover:text-gray-800 transition-colors p-2" id="notificationBell">
                         <i class="bi bi-bell text-lg sm:text-xl"></i>
                         <span id="notifBadge" class="hidden absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
                         
-                        <!-- Notification Dropdown -->
+                        
                         <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-gray-100 z-[2000] overflow-hidden">
                             <div class="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                                 <span class="text-xs font-bold text-gray-800 uppercase tracking-wider">Unread Notifications</span>
-                                <a href="@Url.Action("Notifications", "Home")" class="text-[0.65rem] text-[#3D4637] font-bold hover:underline">View All</a>
+                                <a href="@Url.Action("Index", "Notifications")" class="text-[0.65rem] text-[#3D4637] font-bold hover:underline">View All</a>
                             </div>
                             <div id="notifList" class="max-h-[300px] overflow-y-auto divide-y divide-gray-50">
-                                <!-- Items will be injected here -->
+                                
                                 <div class="p-4 text-center text-gray-400 text-xs italic">No new notifications</div>
                             </div>
                         </div>
                     </div>
 
-
-                    <!-- Profile -->
+                    
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-200 flex items-center justify-center
                                 cursor-pointer hover:bg-gray-300 text-gray-600 transition-colors duration-200"
                          data-bs-toggle="modal" data-bs-target="#userProfileModal">
@@ -469,34 +462,34 @@
                 </div>
             </header>
 
-            <!-- Global Notification View Modal -->
-            <div id="globalNotifModal" class="hidden fixed inset-0 bg-black/50 z-[3000] flex items-center justify-center backdrop-blur-sm p-4">
+            
+            <div id="globalNotifModal" class="hidden fixed inset-0 bg-black/60 z-[5000] flex items-center justify-center backdrop-blur-md p-4">
                 <div class="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
                     <div class="bg-[#3D4637] p-4 text-white flex justify-between items-center">
                         <h3 class="font-bold uppercase tracking-wider text-sm" id="global_notif_type">Notification</h3>
-                        <button onclick="$('#globalNotifModal').addClass('hidden')" class="hover:text-gray-300 text-white bg-transparent border-0 cursor-pointer"><i class="bi bi-x-lg"></i></button>
+                        <button onclick="window.toggleModal('globalNotifModal')" class="hover:text-gray-300 text-white bg-transparent border-0 cursor-pointer"><i class="bi bi-x-lg"></i></button>
                     </div>
                     <div class="p-6">
                         <h4 class="text-lg font-bold text-gray-800 mb-2" id="global_notif_title"></h4>
                         <div id="global_notif_message" class="text-gray-600 text-sm leading-relaxed mb-6 whitespace-pre-wrap"></div>
                         <div class="flex justify-end">
-                            <button onclick="$('#globalNotifModal').addClass('hidden')" class="px-6 py-2 bg-[#3D4637] text-white rounded-lg text-sm font-medium hover:bg-[#2c3328] transition-colors border-0 cursor-pointer">Close</button>
+                            <button onclick="window.toggleModal('globalNotifModal')" class="px-6 py-2 bg-[#3D4637] text-white rounded-full text-sm font-medium hover:bg-[#2c3328] transition-colors border-0 cursor-pointer">Close</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Page Content -->
+            
             <main class="p-3 sm:p-4 md:p-6 flex-1" role="main">
                 @RenderBody()
             </main>
         </div>
     </div>
 
-    <!-- Sidebar overlay for mobile -->
+    
     <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/45 z-[1040] backdrop-blur-sm"></div>
 
-    <!-- User Profile Modal -->
+    
     <div class="modal fade" id="userProfileModal" tabindex="-1" aria-labelledby="userProfileModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
@@ -514,44 +507,28 @@
                     </div>
                     
                     <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Username</label>
-                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("Username")" readonly>
-                            </div>
-                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Role</label>
-                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@userRole" readonly>
-                            </div>
-                        </div>
-
-                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Email Address</label>
-                            <input type="email" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("Email")" readonly>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Contact Number</label>
-                                <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="@Context.Session.GetString("ContactNumber")" readonly>
-                            </div>
-                            @if (Context.Session.GetString("EmployeeID") != null)
-                            {
-                                <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                    <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Employee ID</label>
-                                    <input type="text" class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0" value="#@Context.Session.GetString("EmployeeID")" readonly>
+                        @if (Context.Session.GetString("EmployeeID") != null)
+                        {
+                            <div class="border-t border-gray-100 pt-4 mt-2">
+                                <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-3 text-center">📱 My QR Code</label>
+                                <div class="flex flex-col items-center gap-3">
+                                    <div id="qrCodeContainer" class="w-[200px] h-[200px] bg-white rounded-lg shadow-inner border border-gray-100 flex items-center justify-center overflow-hidden">
+                                        <div class="flex flex-col items-center gap-2 text-gray-400">
+                                            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#3D4637]"></div>
+                                            <span class="text-[10px] font-medium uppercase tracking-tight">Generating QR...</span>
+                                        </div>
+                                    </div>
+                                    <button id="downloadQrBtn" class="px-4 py-1.5 bg-[#3D4637]/10 text-[#3D4637] hover:bg-[#3D4637]/20 text-[11px] font-bold rounded-full transition-colors flex items-center gap-2 uppercase tracking-wider">
+                                        <i class="bi bi-download"></i>
+                                        Download QR
+                                    </button>
                                 </div>
-                            }
-                        </div>
-
-                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <label class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest block mb-1">Address</label>
-                            <textarea class="text-sm font-semibold text-gray-700 bg-transparent border-0 p-0 w-full focus:ring-0 resize-none" rows="2" readonly>@Context.Session.GetString("Address")</textarea>
-                        </div>
+                            </div>
+                        }
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0 pb-4 px-4">
-                    <a href="@Url.Action("Logout", "Account")" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors duration-200 border-0 shadow-sm text-center no-underline flex items-center justify-center gap-2">
+                    <a href="@Url.Action("Logout", "Account")" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-full transition-colors duration-200 border-0 shadow-sm text-center no-underline flex items-center justify-center gap-2">
                         <i class="bi bi-box-arrow-right"></i>
                         LOGOUT
                     </a>
@@ -560,9 +537,11 @@
         </div>
     </div>
 
+    <partial name="_ReportDateRangeModal" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/pdf_reports.js" asp-append-version="true"></script>
     <script>
         $(document).ready(function() {
             // Sidebar Submenu Toggle using jQuery slideToggle
@@ -620,35 +599,35 @@
             });
 
             function fetchNotifications() {
-                $.get('/Home/GetUnreadNotifications', function(data) {
-                    const badge = $('#notifBadge');
-                    const list = $('#notifList');
-                    
-                    if (data.count > 0) {
-                        badge.removeClass('hidden');
-                        list.empty();
-                        data.items.forEach(item => {
-                            // Escape single quotes for JS call
-                            const safeTitle = item.title.replace(/'/g, "\\'");
-                            const safeMsg = item.message.replace(/'/g, "\\'").replace(/\n/g, "\\n");
-                            
-                            list.append(`
-                                <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors border-l-2 border-transparent hover:border-[#3D4637]" 
-                                     onclick="showGlobalNotif('${item.id}', '${safeTitle}', '${safeMsg}', '${item.type}')">
-                                    <div class="flex justify-between items-start mb-1">
-                                        <span class="text-[0.65rem] font-bold text-[#3D4637] uppercase">${item.type}</span>
-                                        <span class="text-[0.65rem] text-gray-400">${item.time}</span>
-                                    </div>
-                                    <div class="text-xs font-bold text-gray-800 mb-1">${item.title}</div>
-                                    <div class="text-[0.65rem] text-gray-500 line-clamp-1">${item.message}</div>
-                                </div>
-                            `);
-                        });
-                    } else {
-                        badge.addClass('hidden');
-                        list.html('<div class="p-4 text-center text-gray-400 text-xs italic">No new notifications</div>');
-                    }
+                fetch('/Notifications/GetUnreadNotifications')
+                    .then(response => response.json())
+                    .then(data => {
+                        const count = data.count;
+                        if (count > 0) {
+                            $('#notifBadge').removeClass('hidden');
+                            updateNotifList(data.items);
+                        } else {
+                            $('#notifBadge').addClass('hidden');
+                            $('#notifList').html('<div class="p-4 text-center text-gray-400 text-xs italic">No new notifications</div>');
+                        }
+                    });
+            }
+
+            function updateNotifList(items) {
+                let html = '';
+                items.forEach(item => {
+                    html += `
+                        <div class="p-4 hover:bg-gray-50 cursor-pointer transition-colors" onclick="showGlobalNotif(${item.id}, '${item.title}', '${item.message.replace(/'/g, "\\'")}', '${item.type}')">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="text-[0.65rem] font-bold text-[#3D4637] uppercase">${item.type}</span>
+                                <span class="text-[0.6rem] text-gray-400">${item.time}</span>
+                            </div>
+                            <p class="text-xs font-bold text-gray-800 mb-1">${item.title}</p>
+                            <p class="text-[0.7rem] text-gray-500 truncate">${item.message}</p>
+                        </div>
+                    `;
                 });
+                $('#notifList').html(html);
             }
 
             window.showGlobalNotif = function(id, title, message, type) {
@@ -656,11 +635,52 @@
                 $('#global_notif_message').text(message);
                 $('#global_notif_type').text(type);
                 $('#globalNotifModal').removeClass('hidden');
-                $('#notifDropdown').addClass('hidden');
-
+                
                 // Mark as read
-                $.post(`/Home/MarkAsRead/${id}`);
-            };
+                fetch(`/Notifications/MarkAsRead/${id}`, { method: 'POST' })
+                    .then(() => fetchNotifications());
+            }
+            // Handle User Profile Modal QR Code
+            const profileModal = document.getElementById('userProfileModal');
+            if (profileModal) {
+                let qrLoaded = false;
+                profileModal.addEventListener('shown.bs.modal', function () {
+                    if (!qrLoaded && document.getElementById('qrCodeContainer')) {
+                        loadProfileQrCode();
+                    }
+                });
+
+                function loadProfileQrCode() {
+                    fetch('/Employee/GetMyQrCode')
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                const container = document.getElementById('qrCodeContainer');
+                                container.innerHTML = `<img src="data:image/png;base64,${data.qrCode}" class="w-full h-full object-contain p-2" alt="Employee QR Code" />`;
+                                qrLoaded = true;
+                                
+                                const downloadBtn = document.getElementById('downloadQrBtn');
+                                if (downloadBtn) {
+                                    downloadBtn.onclick = function() {
+                                        window.location.href = `/Employee/DownloadQrCode?employeeId=${data.employeeId}`;
+                                    };
+                                }
+                            } else {
+                                const container = document.getElementById('qrCodeContainer');
+                                if (container) {
+                                    container.innerHTML = `<p class="text-[10px] text-red-500 uppercase font-bold text-center px-4">Error: ${data.message || 'Unknown issue'}</p>`;
+                                }
+                            }
+                        })
+                        .catch(err => {
+                            console.error('QR Load error:', err);
+                            const container = document.getElementById('qrCodeContainer');
+                            if (container) {
+                                container.innerHTML = `<p class="text-[10px] text-red-500 uppercase font-bold text-center">System Connection Error</p>`;
+                            }
+                        });
+                }
+            }
 
             // Initial and periodic fetch
             fetchNotifications();

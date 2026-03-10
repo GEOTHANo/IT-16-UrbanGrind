@@ -1,0 +1,176 @@
+@using IT_15_UrbanGrind.ViewModels
+@model WeatherCardViewModel
+@{
+    var suggestion = Model.Suggestion;
+    var hasSuggestion = suggestion != null;
+}
+
+<div class="weather-card @(Model.IsHighlighted ? "highlighted" : "")">
+    <div class="weather-card-header">
+        <h5 class="font-bold text-gray-800">@Model.BranchName</h5>
+        @if (Model.IsManager)
+        {
+            <span class="px-2 py-0.5 bg-[#3D4637] text-white text-[10px] rounded-full uppercase font-bold">Managed by you</span>
+        }
+    </div>
+    
+    <div class="weather-card-body">
+        @if (Model.Weather != null)
+        {
+            <div class="weather-main flex items-center gap-4 mb-4">
+                <span class="weather-icon text-4xl">@Model.Weather.WeatherIcon</span>
+                <span class="weather-temp text-3xl font-bold text-gray-800">@Model.Weather.Temperature°C</span>
+                <div class="flex-1 text-right">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">Coffee Mood</p>
+                    <p class="text-sm font-bold text-[#3D4637]">
+                        @(Model.Weather.Temperature > 30 ? "🧊 Iced Coffee" : 
+                          Model.Weather.Temperature > 25 ? "🍹 Refreshing" : 
+                          Model.Weather.Temperature > 20 ? "☕ Classic" : "🔥 Cozy")
+                    </p>
+                </div>
+            </div>
+            
+            <div class="weather-details space-y-2 mb-4">
+                <div class="detail-item flex justify-between text-sm border-b border-gray-50 pb-1">
+                    <span class="text-gray-500">Condition:</span>
+                    <span class="font-medium text-gray-700">@Model.Weather.WeatherDescription</span>
+                </div>
+                <div class="detail-item flex justify-between text-sm border-b border-gray-50 pb-1">
+                    <span class="text-gray-500">Humidity:</span>
+                    <span class="font-medium text-gray-700">@Model.Weather.Humidity%</span>
+                </div>
+                <div class="detail-item flex justify-between text-sm border-b border-gray-50 pb-1">
+                    <span class="text-gray-500">Wind:</span>
+                    <span class="font-medium text-gray-700">@Model.Weather.WindSpeed km/h</span>
+                </div>
+            </div>
+
+            @if (hasSuggestion)
+            {
+                <div class="weather-suggestion-box mb-4 p-4 rounded-xl border-l-4 @(suggestion.BackgroundClass)">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">@suggestion.Emoji</span>
+                        <h6 class="font-bold text-sm uppercase tracking-wider">@suggestion.Title</h6>
+                    </div>
+                    
+                    <p class="text-sm italic mb-3 opacity-90 leading-snug">"@suggestion.Message"</p>
+                    
+                    <div class="bg-white/40 p-3 rounded-lg flex items-center justify-between gap-3">
+                        <div class="flex-1">
+                            <span class="block text-[9px] font-bold uppercase tracking-widest opacity-60 mb-0.5">Recommended</span>
+                            <span class="block font-bold text-sm">@suggestion.ProductName</span>
+                        </div>
+                    </div>
+
+                    @if (suggestion.ShowTimer == true)
+                    {
+                        <div class="suggestion-timer mt-3 text-[10px] font-bold text-center uppercase tracking-widest opacity-80" 
+                             data-minutes="@suggestion.DurationMinutes">
+                            ⏰ Offer ends in <span class="timer-display font-mono">@suggestion.DurationMinutes:00</span>
+                        </div>
+                    }
+                </div>
+            }
+            
+            @if (Model.ShowForecast)
+            {
+                <button class="w-full mt-2 bg-gray-50 text-[#3D4637] py-2 rounded-full text-xs font-bold hover:bg-gray-100 transition-colors border border-gray-200" 
+                        onclick="viewForecast(@Model.BranchId)">
+                    View 7-Day Forecast
+                </button>
+            }
+        }
+        else
+        {
+            <div class="bg-amber-50 p-4 rounded-lg text-amber-700 text-center mb-4 border border-amber-100">
+                <p class="text-sm">⚠️ Weather data unavailable</p>
+                @if (!string.IsNullOrEmpty(Model.Address))
+                {
+                    <p class="text-[10px] mt-1 opacity-75">@Model.Address</p>
+                }
+            </div>
+        }
+        
+        <div class="text-right mt-2">
+            <small class="text-[10px] text-gray-400 font-medium uppercase tracking-widest">Updated: @(Model.Weather?.LastUpdated.ToString("HH:mm") ?? "N/A")</small>
+        </div>
+    </div>
+</div>
+
+<style>
+    .weather-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        transition: all 0.2s ease-in-out;
+        border: 1px solid #f3f4f6;
+    }
+    
+    .weather-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+    
+    .weather-card.highlighted {
+        border-left: 4px solid #3D4637;
+    }
+    
+    .weather-card-header {
+        padding: 12px 16px;
+        background: #f9fafb;
+        border-bottom: 1px solid #f3f4f6;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .weather-card-body {
+        padding: 16px;
+    }
+
+    /* Weather-based box styling */
+    .weather-suggestion-box.hot-weather { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .weather-suggestion-box.warm-weather { background-color: #ffedd5; border-color: #f97316; color: #9a3412; }
+    .weather-suggestion-box.mild-weather { background-color: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .weather-suggestion-box.cool-weather { background-color: #eff6ff; border-color: #3b82f6; color: #1e40af; }
+    .weather-suggestion-box.rainy-weather { background-color: #f1f5f9; border-color: #64748b; color: #1e293b; }
+    .weather-suggestion-box.cloudy-weather { background-color: #f3f4f6; border-color: #9ca3af; color: #374151; }
+</style>
+
+<script>
+    if (typeof timerIntervals === 'undefined') {
+        var timerIntervals = {};
+    }
+
+    $(document).ready(function() {
+        $('.suggestion-timer').each(function(index) {
+            var timer = $(this);
+            var minutes = parseInt(timer.data('minutes'));
+            var seconds = minutes * 60;
+            var display = timer.find('.timer-display');
+            var timerId = 'timer_' + index;
+            
+            if (timerIntervals[timerId]) clearInterval(timerIntervals[timerId]);
+            
+            timerIntervals[timerId] = setInterval(function() {
+                if (seconds <= 0) {
+                    clearInterval(timerIntervals[timerId]);
+                    timer.html('Offer expired! Check back later!');
+                    return;
+                }
+                
+                var mins = Math.floor(seconds / 60);
+                var secs = seconds % 60;
+                display.text(mins + ':' + (secs < 10 ? '0' : '') + secs);
+                seconds--;
+            }, 1000);
+        });
+    });
+
+    function orderNow(branchId, product) {
+        // Use a nice toast or alert for now
+        alert('Order for "' + product + '" from Branch #' + branchId + ' initiated! ☕✨');
+    }
+</script>

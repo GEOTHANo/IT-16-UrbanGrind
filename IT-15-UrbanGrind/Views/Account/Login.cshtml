@@ -7,7 +7,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - UrbanGrind</title>
+    <title>UrbanGrind</title>
+    <link rel="icon" type="image/png" href="/images/ugmmLogo.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -172,7 +173,7 @@
             background: #000;
             color: #fff;
             border: none;
-            border-radius: 25px;
+            border-radius: 9999px;
             font-size: 14px;
             font-weight: 600;
             text-transform: uppercase;
@@ -203,6 +204,27 @@
             align-items: center;
             gap: 8px;
         }
+
+        .back-home {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            text-decoration: none;
+            color: #888;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .back-home:hover {
+            color: #000;
+            transform: translateX(-3px);
+        }
         
     </style>
     <script>
@@ -223,10 +245,14 @@
 </head>
 <body>
     
-    <!-- Login Card -->
-    <div class="login-container">
+    
+    <div class="login-container" style="position: relative;">
+        <a href="/" class="back-home">
+            <i class="bi bi-arrow-left"></i>
+            <span>BACK</span>
+        </a>
         
-        <!-- Logo and Branding -->
+        
         <div class="logo-container">
             <img src="/images/ugmmLogo.png" alt="UrbanGrind Logo">
             <div class="brand-title">
@@ -235,10 +261,10 @@
             <div class="tagline">"Brewing Better Business"</div>
         </div>
         
-        <!-- Login Form -->
-        <form method="post" asp-action="Login" asp-controller="Account">
+        
+        <form id="loginForm" method="post" asp-action="Login" asp-controller="Account">
             
-            <!-- Error Message -->
+            
             @if (ViewBag.Error != null)
             {
                 <div class="error-message">
@@ -248,7 +274,7 @@
             }
 
             
-            <!-- Username Input -->
+            
             <div class="form-group">
                 <input 
                     type="text" 
@@ -260,7 +286,7 @@
                 />
             </div>
             
-            <!-- Password Input -->
+            
             <div class="form-group">
                 <input 
                     type="password" 
@@ -274,18 +300,226 @@
                 <i class="bi bi-eye password-toggle" id="toggleIcon" onclick="togglePasswordvisibility()"></i>
             </div>
             
-            <!-- Forgot Password Link -->
+            
             <div class="forgot-password">
-                <a href="#">Forgot Password?</a>
+                <a href="javascript:void(0)" onclick="openModal('modalUsername')">Forgot Password?</a>
             </div>
             
-            <!-- Confirm Button -->
             <button type="submit" class="confirm-btn">
                 Confirm
             </button>
             
         </form>
     </div>
+
+    <!-- Forgot Password Modals -->
+    <!-- Step 1: Username Entry -->
+    <div id="modalUsername" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[5000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Forgot Password</h3>
+            <p class="text-sm text-gray-500 mb-6">Enter your username to begin the verification process.</p>
+            <div class="space-y-4">
+                <div>
+                    <input type="text" id="fpUsername" placeholder="Enter your username" class="w-full px-5 py-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                </div>
+                <div id="usernameError" class="text-red-500 text-xs hidden"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeAllModals()" class="flex-1 py-2.5 border border-gray-200 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">Cancel</button>
+                    <button type="button" onclick="checkUsername()" class="flex-1 py-2.5 bg-black text-white rounded-full text-sm font-semibold hover:bg-gray-800 transition-all">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Security Questions -->
+    <div id="modalQuestions" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[5000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Verify Your Identity</h3>
+            <p class="text-sm text-gray-500 mb-6">Please answer at least 4 out of 5 questions correctly to reset your password.</p>
+            <div class="space-y-4">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Question 1: What is your first name?</label>
+                        <input type="text" id="q1" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Question 2: What is your last name?</label>
+                        <input type="text" id="q2" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Question 3: What is your date of birth? (MM/DD/YYYY)</label>
+                        <input type="text" id="q3" placeholder="MM/DD/YYYY" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Question 4: What is your email address?</label>
+                        <input type="text" id="q4" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Question 5: What is your birth year?</label>
+                        <input type="text" id="q5" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                    </div>
+                </div>
+                <div id="questionsError" class="text-red-500 text-xs hidden"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="openModal('modalUsername')" class="flex-1 py-2.5 border border-gray-200 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">Back</button>
+                    <button type="button" onclick="verifyAnswers()" class="flex-1 py-2.5 bg-black text-white rounded-full text-sm font-semibold hover:bg-gray-800 transition-all">Verify</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Reset Password -->
+    <div id="modalReset" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[5000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Create New Password</h3>
+            <p class="text-sm text-gray-500 mb-6">Enter your new password below. Ensure it matches the requirements.</p>
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="newPassword" placeholder="New Password" class="w-full px-5 py-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                </div>
+                <div class="relative">
+                    <input type="password" id="confirmPassword" placeholder="Confirm New Password" class="w-full px-5 py-3 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#6B8E23]">
+                </div>
+                <div class="text-[10px] text-gray-400 px-2 space-y-1">
+                    <p>• Minimum 8 characters</p>
+                    <p>• At least 1 number & 1 special character</p>
+                </div>
+                <div id="resetError" class="text-red-500 text-xs hidden"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeAllModals()" class="flex-1 py-2.5 border border-gray-200 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">Cancel</button>
+                    <button type="button" onclick="resetPassword()" class="flex-1 py-2.5 bg-[#6B8E23] text-white rounded-full text-sm font-semibold hover:bg-[#5a7a1c] transition-all">Reset Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUsername = '';
+
+        function openModal(modalId) {
+            closeAllModals();
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeAllModals() {
+            document.getElementById('modalUsername').classList.add('hidden');
+            document.getElementById('modalQuestions').classList.add('hidden');
+            document.getElementById('modalReset').classList.add('hidden');
+            // Clear errors
+            document.getElementById('usernameError').classList.add('hidden');
+            document.getElementById('questionsError').classList.add('hidden');
+            document.getElementById('resetError').classList.add('hidden');
+        }
+
+        function checkUsername() {
+            const usernameInput = document.getElementById('fpUsername');
+            const username = usernameInput.value;
+            const errorDiv = document.getElementById('usernameError');
+            
+            if (!username) {
+                errorDiv.textContent = "Please enter your username.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            fetch('/Account/CheckUsername', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${encodeURIComponent(username)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    currentUsername = username;
+                    openModal('modalQuestions');
+                } else {
+                    errorDiv.textContent = data.message;
+                    errorDiv.classList.remove('hidden');
+                }
+            });
+        }
+
+        function verifyAnswers() {
+            const q1 = document.getElementById('q1').value;
+            const q2 = document.getElementById('q2').value;
+            const q3 = document.getElementById('q3').value;
+            const q4 = document.getElementById('q4').value;
+            const q5 = document.getElementById('q5').value;
+            const errorDiv = document.getElementById('questionsError');
+
+            fetch('/Account/VerifyAnswers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${encodeURIComponent(currentUsername)}&q1=${encodeURIComponent(q1)}&q2=${encodeURIComponent(q2)}&q3=${encodeURIComponent(q3)}&q4=${encodeURIComponent(q4)}&q5=${encodeURIComponent(q5)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    openModal('modalReset');
+                } else {
+                    errorDiv.textContent = data.message;
+                    errorDiv.classList.remove('hidden');
+                }
+            });
+        }
+
+                function resetPassword() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('resetError');
+
+            if (newPassword !== confirmPassword) {
+                errorDiv.textContent = "Passwords do not match.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            fetch('/Account/ResetPassword', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${encodeURIComponent(currentUsername)}&newPassword=${encodeURIComponent(newPassword)}&confirmPassword=${encodeURIComponent(confirmPassword)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success modal instead of alert
+                    showSuccessModal();
+                } else {
+                    errorDiv.textContent = data.message;
+                    errorDiv.classList.remove('hidden');
+                }
+            });
+        }
+
+        // Add these new functions
+        function showSuccessModal() {
+            // Hide the reset password modal first
+            const resetModal = document.getElementById('resetPasswordModal');
+            if (resetModal) {
+                resetModal.classList.add('hidden');
+            }
+
+            // Show success modal
+            const successModal = document.getElementById('successModal');
+            if (successModal) {
+                successModal.classList.remove('hidden');
+            }
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.getElementById('successModal');
+            if (successModal) {
+                successModal.classList.add('hidden');
+            }
+        }
+
+        function closeSuccessModalAndRedirect() {
+            closeSuccessModal();
+            location.reload(); // or redirect to login
+        }
+    </script>
+
+    
     
     
 </body>

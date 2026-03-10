@@ -100,3 +100,83 @@
     padding: 0.75rem 0.5rem !important;
   }
 }
+
+/* Urban Grind Payroll System Styles */
+.text-dark-blue {
+  color: #2C3E50 !important;
+}
+
+.bg-dark-blue {
+  background-color: #2C3E50 !important;
+}
+
+.hover-elevate {
+  transition: all 0.3s ease;
+}
+
+.hover-elevate:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.rounded-lg {
+  border-radius: 1rem !important;
+}
+
+.rounded-xl {
+  border-radius: 1.5rem !important;
+}
+
+.fw-black {
+  font-weight: 900 !important;
+}
+
+.tracking-wider {
+  letter-spacing: 0.05em;
+}
+
+.min-vh-50 {
+  min-height: 50vh;
+}
+
+.shadow-2xl {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.nav-tabs .nav-link.active {
+  border-bottom: 3px solid #2C3E50 !important;
+  color: #2C3E50 !important;
+  background: transparent !important;
+}
+
+.nav-tabs .nav-link {
+  border: none;
+  color: #6c757d;
+  transition: all 0.2s ease;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 2s linear infinite;
+}
+
+/* Custom Global Blur for Modals */
+body.modal-open-blur {
+  overflow: hidden;
+}
+
+/* Ensure modals themselves are NOT blurred and stay on top */
+.fixed.inset-0:not(.hidden) {
+  z-index: 5000 !important;
+  display: flex !important;
+}
+
+/* Transition for modal backdrop */
+.fixed.inset-0 {
+  transition: opacity 0.3s ease;
+}

@@ -43,7 +43,6 @@ namespace IT_15_UrbanGrind.Models
 
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
-        // Optional: Who processed the request
         public int? ProcessedBy { get; set; }
         
         [ForeignKey("ProcessedBy")]
