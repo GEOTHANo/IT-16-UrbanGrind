@@ -33,7 +33,12 @@ namespace IT_15_UrbanGrind.Controllers
             return RedirectToAction("Dashboard", "Dashboard");
         }
 
-        public async Task<IActionResult> Index(string status, string dateRange = "All", string search = null)
+        public async Task<IActionResult> Index(
+            string status,
+            string dateRange = "All",
+            string search = null,
+            DateTime? periodStart = null,
+            DateTime? periodEnd = null)
         {
             var check = CheckAccess("Admin", "Manager");
             if (check != null) return check;
@@ -41,37 +46,115 @@ namespace IT_15_UrbanGrind.Controllers
             var role = HttpContext.Session.GetString("Role");
             var branchId = HttpContext.Session.GetInt32("BranchID");
 
+            // Default pay period to current month
+            var pStart = periodStart ?? new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+            var pEnd = periodEnd ?? new DateTime(DateTime.Now.Year, DateTime.Now.Month,
+                           DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month));
+
             (DateTime start, DateTime end) = GetDateRange(dateRange);
 
+            // === EXISTING PAYROLL RECORDS ===
             var query = _context.Payrolls
                 .Include(p => p.Employee)
                 .ThenInclude(e => e.BranchNavigation)
                 .Where(p => p.PeriodStart >= start && p.PeriodEnd <= end)
                 .AsQueryable();
 
-            // Role-based visibility filtering
             if (role != null && role.Equals("Manager", StringComparison.OrdinalIgnoreCase) && branchId.HasValue)
-            {
                 query = query.Where(p => p.Employee.Branch == branchId.Value);
-            }
 
             if (!string.IsNullOrEmpty(status))
                 query = query.Where(p => p.PayStatus == status);
 
             if (!string.IsNullOrEmpty(search))
-            {
-                query = query.Where(p => p.Employee.FirstName.Contains(search) || 
-                                       p.Employee.LastName.Contains(search) || 
-                                       p.PayrollID.ToString().Contains(search));
-            }
+                query = query.Where(p =>
+                    p.Employee.FirstName.Contains(search) ||
+                    p.Employee.LastName.Contains(search) ||
+                    p.PayrollID.ToString().Contains(search));
 
             var payrolls = await query.OrderByDescending(p => p.CreatedAt).ToListAsync();
 
-            // Filter employee and schedule selections for Manager
-            var employeeQuery = _context.Employees.Where(e => e.Status == "Active");
+            // === PENDING CALCULATIONS (attendance-based, not yet in Payroll table) ===
+            IQueryable<Employee> employeeQuery = _context.Employees
+                .Where(e => e.Status == "Active")
+                .Include(e => e.BranchNavigation);
+
             if (role != null && role.Equals("Manager", StringComparison.OrdinalIgnoreCase) && branchId.HasValue)
-            {
                 employeeQuery = employeeQuery.Where(e => e.Branch == branchId.Value);
+
+            var activeEmployees = await employeeQuery.ToListAsync();
+
+            // Load attendance for the selected period
+            var attendanceData = await _context.Attendances
+                .Where(a => a.AttendanceDate >= pStart.Date && a.AttendanceDate <= pEnd.Date)
+                .ToListAsync();
+
+            // Employees already processed in this period (any overlap)
+            var alreadyProcessedIds = await _context.Payrolls
+                .Where(p =>
+                    (p.PeriodStart.HasValue && p.PeriodStart.Value <= pEnd) &&
+                    (p.PeriodEnd.HasValue && p.PeriodEnd.Value >= pStart))
+                .Select(p => p.EmployeeID)
+                .Distinct()
+                .ToListAsync();
+
+            // Active Taxes
+            var activeTaxes = await _context.Taxes.Where(t => t.IsActive == true).ToListAsync();
+            decimal totalTaxPercentage = activeTaxes.Sum(t => t.TaxPercentage);
+
+            // Available Sales
+            var availableSalesQuery = _context.Sales.Where(s => s.IsActive == true);
+            if (role != null && role.Equals("Manager", StringComparison.OrdinalIgnoreCase) && branchId.HasValue)
+                availableSalesQuery = availableSalesQuery.Where(s => s.BranchID == branchId.Value);
+            var availableSales = await availableSalesQuery.OrderByDescending(s => s.CreatedAt).ToListAsync();
+
+            var pendingCalcs = new List<PendingPayrollRowViewModel>();
+
+            foreach (var emp in activeEmployees)
+            {
+                if (alreadyProcessedIds.Contains(emp.EmployeeID)) continue;
+
+                var empAttendance = attendanceData.Where(a => a.EmployeeID == emp.EmployeeID).ToList();
+                if (!empAttendance.Any()) continue;
+
+                int attendanceDays = empAttendance.Select(a => a.AttendanceDate.Date).Distinct().Count();
+                decimal basePay = Math.Round(attendanceDays * (emp.BaseSalary ?? 0m), 2);
+
+                int overtimeCount = empAttendance.Count(a => a.StatusEnd == "Overtime");
+                decimal overtimePay = overtimeCount * 100m;
+
+                decimal subtotal = basePay + overtimePay;
+                decimal taxAmount = Math.Round(subtotal * (totalTaxPercentage / 100m), 2);
+                decimal finalPay = subtotal - taxAmount;
+
+                int? firstAttendanceId = empAttendance.OrderBy(a => a.AttendanceID).Select(a => a.AttendanceID).FirstOrDefault();
+                if (firstAttendanceId == 0) firstAttendanceId = null;
+
+                pendingCalcs.Add(new PendingPayrollRowViewModel
+                {
+                    EmployeeID = emp.EmployeeID,
+                    EmployeeName = emp.FullName,
+                    Position = emp.Position ?? "Staff",
+                    Branch = emp.BranchNavigation?.BranchName ?? "N/A",
+                    BaseSalary = emp.BaseSalary ?? 0m,
+                    AttendanceDays = attendanceDays,
+                    BasePay = basePay,
+                    OvertimeCount = overtimeCount,
+                    OvertimePay = overtimePay,
+                    Subtotal = subtotal,
+                    TotalTaxPercentage = totalTaxPercentage,
+                    TaxAmount = taxAmount,
+                    FinalPay = finalPay,
+                    FirstAttendanceID = firstAttendanceId
+                });
+            }
+
+            // Apply search to pending list too
+            if (!string.IsNullOrEmpty(search))
+            {
+                pendingCalcs = pendingCalcs
+                    .Where(p => p.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
             }
 
             var viewModel = new PayrollManagementViewModel
@@ -88,14 +171,22 @@ namespace IT_15_UrbanGrind.Controllers
                     PayStatus = p.PayStatus,
                     CreatedAt = p.CreatedAt ?? DateTime.Now
                 }).ToList(),
+                PendingCalculations = pendingCalcs,
                 SelectedStatus = status,
                 SelectedDateRange = dateRange,
                 SearchQuery = search,
                 TotalPayable = payrolls.Where(p => p.PayStatus != "Paid").Sum(p => p.TotalPayment ?? 0m),
                 PaidCount = payrolls.Count(p => p.PayStatus == "Paid"),
                 PendingCount = payrolls.Count(p => p.PayStatus == "Pending" || p.PayStatus == "Processing"),
-                Employees = await employeeQuery.ToListAsync(),
-                Schedules = await _context.PayrollSchedules.Where(s => s.Status == "Active").ToListAsync()
+                TotalGrossPayPending = pendingCalcs.Sum(p => p.FinalPay),
+                TotalHoursPending = pendingCalcs.Sum(p => (decimal)p.AttendanceDays),
+                Employees = activeEmployees,
+                Schedules = await _context.PayrollSchedules.Where(s => s.Status == "Active").ToListAsync(),
+                AllSchedules = await _context.PayrollSchedules.ToListAsync(),
+                ActiveTaxes = activeTaxes,
+                AvailableSales = availableSales,
+                PeriodStart = pStart,
+                PeriodEnd = pEnd
             };
 
             return View("~/Views/HR/Payroll.cshtml", viewModel);
@@ -127,13 +218,12 @@ namespace IT_15_UrbanGrind.Controllers
                 CreatedAt = p.CreatedAt ?? DateTime.Now
             };
 
-            // Add deductions based on the linked Tax record if it exists
             if (p.Tax != null)
             {
-                viewModel.Deductions.Add(new DeductionViewModel 
-                { 
-                    TaxName = p.Tax.TaxName, 
-                    Rate = p.Tax.TaxPercentage, 
+                viewModel.Deductions.Add(new DeductionViewModel
+                {
+                    TaxName = p.Tax.TaxName,
+                    Rate = p.Tax.TaxPercentage,
                     Amount = viewModel.GrossPay * (p.Tax.TaxPercentage / 100)
                 });
             }
@@ -149,19 +239,20 @@ namespace IT_15_UrbanGrind.Controllers
             if (p == null) return Json(new { success = false, message = "Payroll record not found." });
 
             p.PayStatus = "Paid";
-            // NO update to Notes, PaymentMethod, PaymentReference, or PaymentDate as per user request
-            
             await _context.SaveChangesAsync();
 
             var uidStr = HttpContext.Session.GetString("UserID");
             int? uid = int.TryParse(uidStr, out int parsedId) ? parsedId : null;
-            await IT_15_UrbanGrind.Controllers.Settings.UserLogsController.AddLog(_context, uid, "Confirm Payment", $"Confirmed payment for Payroll ID {payrollId}.", HttpContext.Connection.RemoteIpAddress?.ToString());
+            await IT_15_UrbanGrind.Controllers.Settings.UserLogsController.AddLog(
+                _context, uid, "Confirm Payment",
+                $"Confirmed payment for Payroll ID {payrollId}.",
+                HttpContext.Connection.RemoteIpAddress?.ToString());
 
             return Json(new { success = true, payrollId = p.PayrollID });
         }
 
         [HttpPost]
-        public async Task<IActionResult> ProcessPayroll(int employeeId, int scheduleId, DateTime periodStart, DateTime periodEnd)
+        public async Task<IActionResult> ProcessPayroll(int employeeId, int scheduleId, DateTime periodStart, DateTime periodEnd, int? salesId)
         {
             try
             {
@@ -169,27 +260,39 @@ namespace IT_15_UrbanGrind.Controllers
                 if (emp == null) return Json(new { success = false, message = "Employee not found." });
 
                 var overlapping = await _context.Payrolls
-                    .AnyAsync(p => p.EmployeeID == employeeId && 
-                                  ((periodStart >= p.PeriodStart && periodStart <= p.PeriodEnd) ||
-                                   (periodEnd >= p.PeriodStart && periodEnd <= p.PeriodEnd)));
+                    .AnyAsync(p => p.EmployeeID == employeeId &&
+                                   p.PeriodStart.HasValue && p.PeriodEnd.HasValue &&
+                                   p.PeriodStart.Value <= periodEnd &&
+                                   p.PeriodEnd.Value >= periodStart);
 
                 if (overlapping)
                     return Json(new { success = false, message = "Error: Overlapping payroll period detected for this employee." });
 
                 var hours = await _context.Attendances
-                    .Where(a => a.EmployeeID == employeeId && a.AttendanceDate >= periodStart && a.AttendanceDate <= periodEnd)
+                    .Where(a => a.EmployeeID == employeeId &&
+                                a.AttendanceDate >= periodStart.Date &&
+                                a.AttendanceDate <= periodEnd.Date)
                     .ToListAsync();
-                
-                decimal totalHours = 0;
-                foreach(var a in hours)
-                {
-                    if (a.TimeStart.HasValue && a.TimeOut.HasValue)
-                        totalHours += (decimal)(a.TimeOut.Value - a.TimeStart.Value).TotalHours;
-                }
 
-                if (totalHours == 0) totalHours = 40; 
+                int attendanceDays = hours.Select(a => a.AttendanceDate.Date).Distinct().Count();
+                decimal basePay = Math.Round(attendanceDays * (emp.BaseSalary ?? 0m), 2);
 
-                decimal gross = totalHours * (emp.BaseSalary ?? 0m);
+                int overtimeCount = hours.Count(a => a.StatusEnd == "Overtime");
+                decimal overtimePay = overtimeCount * 100m;
+
+                decimal subtotal = basePay + overtimePay;
+
+                var activeTaxes = await _context.Taxes.Where(t => t.IsActive == true).ToListAsync();
+                decimal totalTaxPercentage = activeTaxes.Sum(t => t.TaxPercentage);
+                decimal taxAmount = Math.Round(subtotal * (totalTaxPercentage / 100m), 2);
+
+                decimal finalPay = subtotal - taxAmount;
+
+                int? firstAttendanceId = hours.OrderBy(a => a.AttendanceID).Select(a => a.AttendanceID).FirstOrDefault();
+                if (firstAttendanceId == 0) firstAttendanceId = null;
+
+                int? firstTaxId = activeTaxes.OrderByDescending(t => t.TaxPercentage).Select(t => t.TaxID).FirstOrDefault();
+                if (firstTaxId == 0) firstTaxId = null;
 
                 var payroll = new Payroll
                 {
@@ -197,10 +300,13 @@ namespace IT_15_UrbanGrind.Controllers
                     PayrollScheduleID = scheduleId,
                     PeriodStart = periodStart,
                     PeriodEnd = periodEnd,
-                    TotalHours = totalHours,
-                    TotalPayment = gross,
+                    TotalHours = attendanceDays,
+                    TotalPayment = finalPay,
                     PayStatus = "Pending",
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.Now,
+                    AttendanceID = firstAttendanceId,
+                    TaxID = firstTaxId,
+                    SalesID = salesId
                 };
 
                 _context.Payrolls.Add(payroll);
@@ -208,9 +314,96 @@ namespace IT_15_UrbanGrind.Controllers
 
                 var uidStr = HttpContext.Session.GetString("UserID");
                 int? uid = int.TryParse(uidStr, out int parsedId) ? parsedId : null;
-                await IT_15_UrbanGrind.Controllers.Settings.UserLogsController.AddLog(_context, uid, "Process Payroll", $"Processed payroll for Employee ID {employeeId}.", HttpContext.Connection.RemoteIpAddress?.ToString());
+                await IT_15_UrbanGrind.Controllers.Settings.UserLogsController.AddLog(
+                    _context, uid, "Process Payroll",
+                    $"Processed payroll for Employee ID {employeeId}.",
+                    HttpContext.Connection.RemoteIpAddress?.ToString());
 
                 return Json(new { success = true, payrollId = payroll.PayrollID });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        // === PAYROLL SCHEDULE CRUD ===
+
+        [HttpGet]
+        public async Task<IActionResult> GetSchedules()
+        {
+            var schedules = await _context.PayrollSchedules.ToListAsync();
+            return Json(schedules.Select(s => new
+            {
+                s.PayrollScheduleID,
+                s.ScheduleName,
+                s.PayFrequency,
+                s.Status
+            }));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveSchedule(int? id, string scheduleName, int payFrequency, string schedStatus)
+        {
+            var check = CheckAccess("Admin", "Manager");
+            if (check != null) return Json(new { success = false, message = "Unauthorized." });
+
+            if (string.IsNullOrWhiteSpace(scheduleName))
+                return Json(new { success = false, message = "Schedule name is required." });
+
+            try
+            {
+                if (id.HasValue && id.Value > 0)
+                {
+                    var existing = await _context.PayrollSchedules.FindAsync(id.Value);
+                    if (existing == null) return Json(new { success = false, message = "Schedule not found." });
+                    existing.ScheduleName = scheduleName.Trim();
+                    existing.PayFrequency = payFrequency;
+                    existing.Status = schedStatus;
+                }
+                else
+                {
+                    _context.PayrollSchedules.Add(new PayrollSchedule
+                    {
+                        ScheduleName = scheduleName.Trim(),
+                        PayFrequency = payFrequency,
+                        Status = schedStatus
+                    });
+                }
+
+                await _context.SaveChangesAsync();
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteSchedule(int id)
+        {
+            var check = CheckAccess("Admin", "Manager");
+            if (check != null) return Json(new { success = false, message = "Unauthorized." });
+
+            try
+            {
+                var schedule = await _context.PayrollSchedules.FindAsync(id);
+                if (schedule == null) return Json(new { success = false, message = "Schedule not found." });
+
+                var isUsed = await _context.Payrolls.AnyAsync(p => p.PayrollScheduleID == id);
+                if (isUsed)
+                {
+                    // Soft-delete: deactivate so FK constraint is preserved
+                    schedule.Status = "Inactive";
+                }
+                else
+                {
+                    _context.PayrollSchedules.Remove(schedule);
+                }
+
+                await _context.SaveChangesAsync();
+                return Json(new { success = true });
             }
             catch (Exception ex)
             {
@@ -234,7 +427,8 @@ namespace IT_15_UrbanGrind.Controllers
                     return (DateTime.MinValue, DateTime.MaxValue);
                 case "This Month":
                 default:
-                    return (new DateTime(now.Year, now.Month, 1), new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month)).AddHours(23));
+                    return (new DateTime(now.Year, now.Month, 1),
+                            new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month)).AddHours(23));
             }
         }
     }

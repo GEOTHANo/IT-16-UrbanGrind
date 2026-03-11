@@ -7,18 +7,51 @@ namespace IT_15_UrbanGrind.ViewModels
     public class PayrollManagementViewModel
     {
         public List<PayrollRowViewModel> Payrolls { get; set; } = new();
+        public List<PendingPayrollRowViewModel> PendingCalculations { get; set; } = new();
         public string SelectedStatus { get; set; }
         public string SelectedDateRange { get; set; }
         public string SearchQuery { get; set; }
-        
+
         // Stats
         public decimal TotalPayable { get; set; }
         public int PaidCount { get; set; }
         public int PendingCount { get; set; }
+        public decimal TotalGrossPayPending { get; set; }
+        public decimal TotalHoursPending { get; set; }
 
-        // For the generation form if still needed
+        // For dropdowns
         public List<Employee> Employees { get; set; } = new();
         public List<PayrollSchedule> Schedules { get; set; } = new();
+        public List<PayrollSchedule> AllSchedules { get; set; } = new();
+        public List<Tax> ActiveTaxes { get; set; } = new();
+        public List<Sales> AvailableSales { get; set; } = new();
+
+        // Period for pending calculations
+        public DateTime PeriodStart { get; set; }
+        public DateTime PeriodEnd { get; set; }
+    }
+
+    public class PendingPayrollRowViewModel
+    {
+        public int EmployeeID { get; set; }
+        public string EmployeeName { get; set; }
+        public string Position { get; set; }
+        public string Branch { get; set; }
+        public decimal BaseSalary { get; set; }
+        
+        public int AttendanceDays { get; set; }
+        public decimal BasePay { get; set; }
+        
+        public int OvertimeCount { get; set; }
+        public decimal OvertimePay { get; set; }
+        
+        public decimal Subtotal { get; set; }
+        
+        public decimal TotalTaxPercentage { get; set; }
+        public decimal TaxAmount { get; set; }
+        
+        public decimal FinalPay { get; set; }
+        public int? FirstAttendanceID { get; set; }
     }
 
     public class PayrollRowViewModel
@@ -32,7 +65,6 @@ namespace IT_15_UrbanGrind.ViewModels
         public decimal GrossPay { get; set; }
         public string PayStatus { get; set; }
         public DateTime CreatedAt { get; set; }
-        // NO Notes, PaymentDate, PaymentMethod, PaymentReference
     }
 
     public class PaymentConfirmationViewModel
@@ -48,7 +80,6 @@ namespace IT_15_UrbanGrind.ViewModels
         public string CurrentStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<DeductionViewModel> Deductions { get; set; } = new();
-        // NO PaymentMethod, PaymentReference, Notes
     }
 
     public class DeductionViewModel

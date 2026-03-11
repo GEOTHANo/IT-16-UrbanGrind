@@ -170,13 +170,21 @@ body.modal-open-blur {
   overflow: hidden;
 }
 
-/* Ensure modals themselves are NOT blurred and stay on top */
-.fixed.inset-0:not(.hidden) {
-  z-index: 5000 !important;
-  display: flex !important;
-}
-
 /* Transition for modal backdrop */
 .fixed.inset-0 {
   transition: opacity 0.3s ease;
+}
+
+/* ── Mobile: remove blue tap-highlight on sidebar toggle & nav links ── */
+#sidebarToggle {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#sidebar a,
+#sidebar button {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
 }

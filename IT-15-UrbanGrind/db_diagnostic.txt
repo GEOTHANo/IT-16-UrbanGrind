@@ -1,5 +1,5 @@
 --- CHECK CONSTRAINTS ---
 
 --- SYSTEM USERS (Existing Roles) ---
-Roles in DB: SuperAdmin
+Roles in DB: Admin, Manager, Staff, SuperAdmin
 Sample User: SuperAdmin, Role: SuperAdmin, Status: Active
